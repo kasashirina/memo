@@ -193,6 +193,8 @@ svg.fo{fill:var(--c);stroke:var(--line)}
 .gbox input{width:100%;height:46px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;margin-bottom:12px;background:#fff}
 .gbox .pill{width:100%;justify-content:center}
 .status{cursor:pointer}
+.upd{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:12px;background:var(--lav);border:2px solid var(--line);border-radius:99px;padding:6px 6px 6px 18px;box-shadow:3px 3px 0 var(--shadow);white-space:nowrap}
+.upd b{font-weight:900;margin-right:6px}.upd .pill{height:36px}
 .imp{width:100%;min-height:160px;border:2px solid var(--line);border-radius:12px;padding:10px;font:600 13px/1.5 var(--ff);margin-top:12px;resize:vertical}
 img.miss{background:#f1eef4}
 .wb{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:900;background:#ffffffc0;border:1.5px solid var(--cardink);border-radius:99px;padding:1px 9px 1px 6px;margin:0 0 6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:flex-start}
@@ -328,6 +330,7 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
 .lb img{max-width:100%;max-height:100%;border-radius:12px}
 .pv2{max-height:min(60vh,520px);overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.7;margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--c,#fff);border:2px solid var(--line);color:var(--cardink)}
 .pv2 img{width:100%;border-radius:10px;border:2px solid var(--cardink);margin:0 0 10px;display:block}
+.pill.alm{height:40px;padding:0 14px;background:#fff2c7;border-color:var(--cardink);color:var(--cardink)}
 .edwrap{flex:1;position:relative;min-height:0;border:2px solid var(--cardink);border-radius:16px;background:#fff;overflow:hidden}
 .edwrap textarea,.hl{position:absolute;inset:0;margin:0;border:0;padding:14px 18px 60px;font:600 16px/1.8 var(--ff);letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;tab-size:4;text-align:left}
 .edwrap textarea{width:100%;height:100%;background:transparent;resize:none;outline:0;color:var(--cardink);overflow-y:auto;z-index:1}
@@ -416,7 +419,8 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
  <aside class="side" id="side" aria-label="Folders">
   <div class="brand">
    <svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#fbe3ec"/><rect x="30" y="14" width="40" height="44" rx="6" fill="#fff" stroke="#2b3150" stroke-width="4"/><rect x="38" y="24" width="22" height="5" rx="2.5" fill="#e9669a"/><rect x="38" y="34" width="16" height="5" rx="2.5" fill="#7ccbd2"/><path d="M14 44h24l6 6h42v30a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#7ccbd2" stroke="#2b3150" stroke-width="4" stroke-linejoin="round"/><rect x="24" y="66" width="20" height="5" rx="2.5" fill="#fff"/></svg>
-   <div><b>MEMO</b><span class="jp">パステルメモ</span></div>
+   <div style="flex:1"><b>MEMO</b><span class="jp">パステルメモ</span></div>
+   <button class="sq sm" id="reloadBtn" aria-label="Reload" title="Reload ・ 再読み込み"><svg class="i" width="18" height="18"><use href="#i-reload"/></svg></button>
   </div>
   <div class="lab" style="padding-top:4px"><span><b>LIBRARY</b><span class="jp">ライブラリ</span></span></div>
   <ul class="nav" id="nav1"></ul>
@@ -483,6 +487,7 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
    <input type="date" id="edDate" aria-label="Date">
    <input type="time" id="edTime" aria-label="Time">
    <select id="edRep" aria-label="Repeat"><option value="">Once</option><option value="DAILY">Daily</option><option value="WEEKLY">Weekly</option><option value="MONTHLY">Monthly</option><option value="YEARLY">Yearly</option></select>
+   <button class="pill alm" id="edAlarm" hidden><svg class="i" width="20" height="20"><use href="#i-alarm"/></svg>Alarm</button>
    <button class="sq sm" id="edWhenClr" aria-label="Remove date" title="日付を外す"><svg class="i" width="20" height="20"><use href="#i-trash"/></svg></button>
   </div>
   <div class="sync" id="edSync"></div>
@@ -499,6 +504,7 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
 </section>
 
 <div class="gate" id="gate" hidden><div class="gbox"><svg viewBox="0 0 100 100" width="76" height="76" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#fbe3ec"/><rect x="30" y="14" width="40" height="44" rx="6" fill="#fff" stroke="#2b3150" stroke-width="4"/><rect x="38" y="24" width="22" height="5" rx="2.5" fill="#e9669a"/><rect x="38" y="34" width="16" height="5" rx="2.5" fill="#7ccbd2"/><path d="M14 44h24l6 6h42v30a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#7ccbd2" stroke="#2b3150" stroke-width="4" stroke-linejoin="round"/><rect x="24" y="66" width="20" height="5" rx="2.5" fill="#fff"/></svg><h1>MEMO</h1><div class="gbody"></div></div></div>
+<div class="upd" id="upd" hidden><span><b>New version</b><span class="jp">新しいバージョンがあります</span></span><button class="pill pri" id="updBtn">Update</button></div>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -529,6 +535,8 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></symbol>
  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 18.5v-13M6.5 11 12 5.5l5.5 5.5"/></symbol>
  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8 8"/></symbol>
+ <symbol id="i-alarm" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.3 1.6M4.5 5.5 7 3.5M19.5 5.5 17 3.5M7 19.5l-1.5 1.5M17 19.5l1.5 1.5"/></symbol>
+ <symbol id="i-reload" viewBox="0 0 24 24"><path d="M21 4.5v5.5h-5.5"/><path d="M19.8 14.5A8.2 8.2 0 1 1 18 6.3L21 10"/></symbol>
  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
  <symbol id="i-all" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2.5"/><path d="M9 9h6M9 13h6M9 17h3"/></symbol>
@@ -677,6 +685,9 @@ async function sync(){
  syncing=(async()=>{
   try{
    if(S.mode!=='cloud')S.mode='cache';renderStatus();
+   if(!S.email){try{const a=await(await api('GET','https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)')).json();S.email=a&&a.user&&a.user.emailAddress||''}catch(e){if(e&&e.code==='auth')throw e}
+    if(S.email&&W.email&&W.email!==S.email){W={D:{},fid:'',folder:'',photos:'',mod:'',pending:false};ingest({});render()}
+    if(S.email){W.email=S.email;saveLocal()}}
    await ensureFiles();
    const ch=await pullRemote();
    if(ch){ingest(live(W.D));purgeCycle();render();refreshEditor()}
@@ -709,13 +720,23 @@ async function init(){
  S.mode=Object.keys(W.D).length?'cache':'loading';render();
  await sync();render();
  setInterval(()=>{if(document.visibilityState==='visible')sync()},45e3);
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){sync();checkUpdate()}});
+ checkUpdate();
+}
+const APP_VER='2026.11.29c';
+function hardReload(){flushAll();saveLocal();location.replace(location.pathname+'?r='+Date.now())}
+let updChecked=0;
+async function checkUpdate(){
+ if(Date.now()-updChecked<60e3)return;updChecked=Date.now();
+ try{const t=await(await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)$('upd').hidden=false}catch(e){}
 }
 function settings(){
- sheet({title:'Settings',jp:'設定',actions:[
+ sheet({title:'Settings',jp:(S.email||W.email?'Google: '+(S.email||W.email)+' ・ ':'')+'設定 ・ version '+APP_VER,actions:[
+  {en:'Reload app',jp:'アプリを再読み込み（更新を反映）',run:hardReload},
   {en:'Sync now',jp:'今すぐ同期',cls:'pri',run:()=>sync().then(()=>toast('Synced','同期しました'))},
   {en:'Import from Claude',jp:'Claude版のデータを取り込む',run:importDialog},
   {en:'Open Drive folder',jp:'Driveのフォルダを開く',run:()=>{if(W.folder)window.open('https://drive.google.com/drive/folders/'+W.folder,'_blank')}},
+  {en:'Switch Google account',jp:'別のGoogleアカウントでログイン',run:()=>{lset('memo-tok','');G.tok=null;S.email='';signIn('select_account consent')}},
   {en:'Sign out',jp:'ログアウト',cls:'danger',run:()=>{lset('memo-tok','');lset('memo-signed','');G.tok=null;S.mode='signin';render();showGate()}}
  ]});
 }
@@ -791,7 +812,7 @@ function renderSide(){
  $('nav2').innerHTML=fl.length?fl.map(([id,f])=>navItem(id,f.name,'',`<svg class="i fo c-${f.color}" width="20" height="20"><use href="#i-folder"/></svg>`,ms.filter(m=>m.folder===id).length)).join(''):`<li style="padding:2px 10px"><span class="jp" style="white-space:normal">＋ でフォルダを作れます</span></li>`;
 }
 function renderStatus(){
- const m={signin:['warn','Signed out','ログインしてください'],loading:['','Loading…','読み込み中'],cache:['','Syncing…','Google Driveと同期中'],cloud:['ok','Saved to Drive','Google Drive「Memo app」に保存済み'],slow:['warn','Offline','つながりません。表示が古いかもしれません'],error:['warn','Sync failed','保存できませんでした。タップで再試行'],local:['warn','This device only','この端末だけに保存中']}[S.mode];
+ const m={signin:['warn','Signed out','ログインしてください'],loading:['','Loading…','読み込み中'],cache:['','Syncing…','Google Driveと同期中'],cloud:['ok','Saved to Drive',(S.email||W.email||'')+' のDrive「Memo app」'],slow:['warn','Offline','つながりません。表示が古いかもしれません'],error:['warn','Sync failed','保存できませんでした。タップで再試行'],local:['warn','This device only','この端末だけに保存中']}[S.mode];
  $('status').className='status '+m[0];
  $('status').lastElementChild.innerHTML=`<b>${m[1]}</b><span class="jp">${m[2]}</span>`;
 }
@@ -830,7 +851,7 @@ function renderMain(){
 function bubble(m){
  const d=new Date(m.created),t=diffD(new Date(d.getFullYear(),d.getMonth(),d.getDate()),today());
  const when=(t===0?'Today':t===1?'Yesterday':enD(d))+' '+d.getHours()+':'+p2(d.getMinutes());
- return`<article class="bub" data-id="${esc(m.id)}"><p class="bt">${esc(m.title?m.title+'\n':'')}${esc(m.body)}</p>${m.date?`<div class="alarm">${ico('timer')}<span>${esc(whenLabel(m))}</span>${m.gid&&m.gsig===memoSig(m)?ico('check'):''}</div>`:''}<div class="bb"><span class="bw">${esc(when)}</span><button class="bk" data-keep="${esc(m.id)}">${ico('up')}Keep<span class="jp">メモにする</span></button><button class="bi" data-copy="${esc(m.id)}" aria-label="Copy">${ico('copy')}</button><button class="bi" data-delq="${esc(m.id)}" aria-label="Delete">${ico('trash')}</button></div></article>`;
+ return`<article class="bub" data-id="${esc(m.id)}"><p class="bt">${esc(m.title?m.title+'\n':'')}${esc(m.body)}</p>${m.date?`<div class="alarm">${ico('timer')}<span>${esc(whenLabel(m))}</span>${m.gid&&m.gsig===memoSig(m)?ico('check'):''}</div>`:''}<div class="bb"><span class="bw">${esc(when)}</span><button class="bk" data-keep="${esc(m.id)}">${ico('up')}Keep<span class="jp">メモにする</span></button>${m.time?`<button class="bi" data-alarm="${esc(m.id)}" aria-label="Alarm" title="iPhoneのアラーム">${ico('alarm')}</button>`:''}<button class="bi" data-copy="${esc(m.id)}" aria-label="Copy">${ico('copy')}</button><button class="bi" data-delq="${esc(m.id)}" aria-label="Delete">${ico('trash')}</button></div></article>`;
 }
 function promote(id){
  const fl=folderList(),run=f=>{upd(id,{temp:false,folder:f,updated:Date.now()},0);render();driveSync(id);if(S.open===id)paintEditor(S.memos[id]);toast('Moved to Notes','メモに移しました')};
@@ -1162,7 +1183,7 @@ function paintEditor(m){
   if(document.activeElement!==$('edTime'))$('edTime').value=m.time;
   $('edRep').value=m.rep;
  }
- paintSync(m);
+ paintSync(m);$('edAlarm').hidden=!(m.date&&m.time);
  $('edMeta').textContent=`${[...m.body].length} chars${m.updated?' ・ '+fmt(m.updated):''}`;
 }
 function renderToc(m){
@@ -1234,6 +1255,17 @@ $('chColor').onclick=()=>{$('popColor').hidden=!$('popColor').hidden;$('popDate'
 $('edDate').addEventListener('change',e=>{if(DRE.test(e.target.value)){edit({date:e.target.value},0);render();calSoon(S.open)}});
 $('edTime').addEventListener('change',e=>{const v=e.target.value;if(!v||TRE.test(v)){edit({time:v},0);render();calSoon(S.open)}});
 $('edRep').addEventListener('change',e=>{edit({rep:e.target.value},0);render();calSoon(S.open)});
+const SC_NAME='MemoAlarm';
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function setAlarm(id){
+ const m=S.memos[id];if(!m||!m.time)return;
+ if(!isIOS){toast('iPhone only','アラームはiPhoneで押してください');return}
+ const title=(m.title||plain(m.body).trim().split('\n')[0]||'Memo').replace(/\|/g,' ').slice(0,60);
+ const d=nextOcc(m),diff=d?diffD(today(),d):0;
+ if(diff>1)toast('Alarm: next '+m.time,'日付は入りません。次の'+m.time+'に鳴ります');
+ setTimeout(()=>{location.href='shortcuts://run-shortcut?name='+encodeURIComponent(SC_NAME)+'&input=text&text='+encodeURIComponent(m.time+'|'+title)},diff>1?1200:0);
+}
+$('edAlarm').onclick=()=>{if(S.open)setAlarm(S.open)};
 $('edWhenClr').onclick=()=>{edit({date:'',time:'',rep:''},0);$('popDate').hidden=true;render();calSoon(S.open,0)};
 $('edSync').addEventListener('click',e=>{const b=e.target.closest('[data-resync]');if(!b||!S.open)return;if(b.textContent==='Allow'){signIn('consent');return}calSyncMemo(S.open,true)});
 $('edFolder').addEventListener('change',e=>{edit({folder:e.target.value||null},0);render()});
@@ -1309,6 +1341,7 @@ document.querySelector('.search').addEventListener('click',()=>{const L=document
 $('q').addEventListener('blur',()=>{if(!$('q').value)document.querySelector('.search').classList.remove('open')});
 $('side').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){S.folder=b.dataset.f;render();closeSide();$('main').scrollTop=0}});
 $('list').addEventListener('click',e=>{
+ const al=e.target.closest('[data-alarm]');if(al){setAlarm(al.dataset.alarm);return}
  const kp=e.target.closest('[data-keep]');if(kp){promote(kp.dataset.keep);return}
  const dq=e.target.closest('[data-delq]');if(dq){forgetMemo(dq.dataset.delq);render();toast('Deleted','削除しました');return}
  const bu=e.target.closest('.bub');if(bu&&!e.target.closest('button')){openEditor(bu.dataset.id);return}
@@ -1351,6 +1384,8 @@ setInterval(()=>{const now=Date.now(),t=today();
   const [h,mi]=m.time.split(':').map(Number),at=new Date(t.getFullYear(),t.getMonth(),t.getDate(),h,mi).getTime();
   if(at>lastChk&&at<=now)toast('Reminder: '+(m.title||'Memo'),m.time)}
  lastChk=now;},20000);
+$('reloadBtn').onclick=e=>{e.stopPropagation();hardReload()};
+$('updBtn').onclick=hardReload;
 render();init();
 }
 </script>
