@@ -602,7 +602,7 @@ function remove(id){for(const k of Object.values(KINDS))delete S[k][id];dirty[id
 
 /* ---------- Google sign-in (OAuth implicit, redirect) ---------- */
 const SCOPES='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.events';
-const G={cid:(lget('memo-cid')||window.MEMO_CLIENT_ID||'').trim(),tok:null,exp:0,err:''};
+const G={cid:(lget('memo-cid')||String(window.MEMO_CLIENT_ID||'').replace(/\s+/g,'')||'1038130510607-35e42uthkp09cb0covmqb8m1rqqkl987.apps.googleusercontent.com').trim(),tok:null,exp:0,err:''};
 try{const t=JSON.parse(lget('memo-tok')||'null');if(t&&t.t&&t.exp>Date.now()){G.tok=t.t;G.exp=t.exp}}catch(e){}
 (function readHash(){
  if(!location.hash||location.hash.length<2)return;const h=new URLSearchParams(location.hash.slice(1));
