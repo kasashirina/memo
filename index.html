@@ -110,20 +110,26 @@ svg.fo{fill:var(--c);stroke:var(--line)}
 .main{overflow-x:hidden}
 #pane{will-change:transform}
 .qbar{position:sticky;bottom:0;z-index:4;margin-top:auto;padding:14px calc(clamp(16px,3vw,40px) + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) clamp(16px,3vw,40px);background:linear-gradient(#fffbfd00,var(--bg) 40%)}
-.qin{display:flex;align-items:flex-end;gap:8px;max-width:860px;margin:0 auto;background:var(--field);border:2px solid var(--line);border-radius:26px;padding:5px;box-shadow:3px 3px 0 var(--shadow)}
-.qin textarea{flex:1;border:0;outline:0;resize:none;background:none;font:600 16px/1.5 var(--ff);padding:7px 4px;max-height:140px;color:var(--ink)}
+.qin{width:100%;box-sizing:border-box;display:flex;align-items:flex-end;gap:8px;max-width:860px;margin:0 auto;background:var(--field);border:2px solid var(--line);border-radius:26px;padding:5px;box-shadow:3px 3px 0 var(--shadow)}
+.qin textarea{flex:1 1 0;width:0;min-width:0;border:0;outline:0;resize:none;background:none;font:600 16px/1.5 var(--ff);padding:7px 4px;max-height:140px;color:var(--ink)}
 .qin textarea::placeholder{color:var(--muted);white-space:nowrap}
 .qb,.qs{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;padding:0;position:relative}
 .qb{background:var(--lav);color:#5b4fa8}.qs{background:var(--accent);color:var(--cardink)}
 .qt{height:38px;min-width:38px;border-radius:99px;border:2px solid var(--line);background:#fff;color:var(--cardink);display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;padding:0 8px;font-weight:900;font-size:13px;white-space:nowrap}
 .qt span:empty{display:none}
 .qt.on{background:#fff2c7}
-.qpop{max-width:860px;margin:0 auto 10px;background:var(--field);border:2px solid var(--line);border-radius:20px;padding:12px;box-shadow:3px 3px 0 var(--shadow);order:-1}
+.qpop{width:100%;box-sizing:border-box;max-width:860px;margin:0 auto 10px;background:var(--field);border:2px solid var(--line);border-radius:20px;padding:12px;box-shadow:3px 3px 0 var(--shadow);order:-1}
 .qbar{display:flex;flex-direction:column}
 .qph{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}.qph b{font-weight:900;font-size:12px;letter-spacing:.18em}
 .qpr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .qpr button{height:34px;border:2px solid var(--line);border-radius:99px;background:var(--mint);padding:0 12px;font-weight:900;font-size:13px;line-height:1;display:inline-flex;gap:6px;align-items:center}
 .qpr button .jp{font-size:10px;line-height:1;color:inherit;opacity:.7}
+.qalm{display:flex;align-items:center;gap:8px;width:100%;height:40px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:0 12px;margin:0 0 10px;font-weight:900;font-size:13px}
+.qalm .jp{flex:1;text-align:left;font-size:11px}
+.qalm .sw2{width:38px;height:22px;border-radius:99px;background:#e6e3ee;border:2px solid var(--line);position:relative;flex:none}
+.qalm .sw2::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--line);transition:left .15s}
+.qalm[aria-pressed=true] .sw2{background:var(--accent)}.qalm[aria-pressed=true] .sw2::after{left:18px}
+.qt{max-width:110px;overflow:hidden}
 .qpc{display:flex;gap:8px;align-items:center}
 .qpc input[type=date]{flex-grow:1.5}
 .qpc input{flex:1 1 0;width:0;min-width:0;height:40px;padding:0 8px!important;border:2px solid var(--line);border-radius:12px;background:#fff;padding:0 10px;font-size:16px;font-weight:700}
@@ -464,6 +470,7 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
   <div class="qpop" id="qPop" hidden>
    <div class="qph"><b>REMIND ME</b><span class="jp">通知する時間</span></div>
    <div class="qpr" id="qPresets"></div>
+   <button class="qalm" id="qAlm" aria-pressed="false" hidden><svg class="i" width="18" height="18"><use href="#i-alarm"/></svg>Alarm too<span class="jp">iPhoneのアラームも鳴らす</span><i class="sw2"></i></button>
    <div class="qpc"><input type="date" id="qDate" aria-label="Date"><input type="time" id="qTime" aria-label="Time"><button class="pill pri" id="qSet">Set</button><button class="pill" id="qClr" hidden>Clear</button></div>
   </div></div>
  </main>
@@ -728,7 +735,7 @@ async function init(){
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){sync();checkUpdate()}});
  checkUpdate();
 }
-const APP_VER='2026.11.29d';
+const APP_VER='2026.11.29e';
 function hardReload(){flushAll();saveLocal();location.replace(location.pathname+'?r='+Date.now())}
 let updChecked=0;
 async function checkUpdate(){
@@ -872,8 +879,11 @@ function qPresets(){
  L.push(mk(at(addD(t,1),9),'Tomorrow 9:00','明日の朝'));
  return L;
 }
+S.qAlarm=lget('memo-qalarm')==='1';
 function qPaint(){
  const w=S.qw;$('qTimer').classList.toggle('on',!!w);
+ $('qTimer').querySelector('use').setAttribute('href',w&&S.qAlarm&&isIOS?'#i-alarm':'#i-timer');
+ $('qAlm').hidden=!isIOS;$('qAlm').setAttribute('aria-pressed',S.qAlarm);
  $('qWhenTx').textContent=w?(diffD(today(),pd(w.d))===0?'':diffD(today(),pd(w.d))===1?'Tmrw ':`${pd(w.d).getMonth()+1}/${pd(w.d).getDate()} `)+w.t.replace(/^0/,''):'';
  $('qClr').hidden=!w;
 }
@@ -881,13 +891,13 @@ function qOpenPop(){
  const P=qPresets();$('qPresets').innerHTML=P.map((x,i)=>`<button data-qp="${i}">${esc(x.lab)}<span class="jp">${esc(x.jp)}</span></button>`).join('');
  $('qPresets').onclick=e=>{const b=e.target.closest('[data-qp]');if(!b)return;const x=P[+b.dataset.qp];S.qw={d:x.d,t:x.t};qPaint();$('qPop').hidden=true;$('qIn').focus()};
  const w=S.qw||{d:ds(today()),t:''};$('qDate').value=w.d;$('qTime').value=w.t;
- $('qPop').hidden=false;
+ $('qPop').hidden=false;qPaint();
 }
 function sendQuick(){
  const ta=$('qIn'),v=ta.value.replace(/\s+$/,'');if(!v.trim())return;
  const now=Date.now(),id=newId('m'),w=S.qw;put(id,{kind:'memo',temp:true,title:'',body:v,color:'lav',folder:null,pinned:false,date:w?w.d:'',time:w?w.t:'',rep:'',created:now,updated:now});
  ta.value='';S.qw=null;qPaint();$('qPop').hidden=true;qGrow();render();
- if(w){calSyncMemo(id);toast('Saved ・ '+w.t.replace(/^0/,'')+' reminder','通知つきで一時メモに入れました')}else toast('Saved to Quick','一時メモに入れました');
+ if(w){calSyncMemo(id);toast('Saved ・ '+w.t.replace(/^0/,'')+' reminder','通知つきで一時メモに入れました');if(S.qAlarm&&isIOS)setTimeout(()=>setAlarm(id),700)}else toast('Saved to Quick','一時メモに入れました');
  if(S.folder==='quick')requestAnimationFrame(()=>{$('main').scrollTop=$('main').scrollHeight});
 }
 function qGrow(){const ta=$('qIn');ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,140)+'px';$('qSend').disabled=!ta.value.trim()}
@@ -1329,6 +1339,7 @@ $('qIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isCo
 $('qSend').onclick=sendQuick;
 $('qTimer').onclick=()=>{if($('qPop').hidden)qOpenPop();else $('qPop').hidden=true};
 $('qSet').onclick=()=>{const d=$('qDate').value,t=$('qTime').value;if(!DRE.test(d)){$('qDate').focus();return}if(!TRE.test(t)){$('qTime').focus();return}S.qw={d,t};qPaint();$('qPop').hidden=true;$('qIn').focus()};
+$('qAlm').onclick=()=>{S.qAlarm=!S.qAlarm;lset('memo-qalarm',S.qAlarm?'1':'');qPaint()};
 $('qClr').onclick=()=>{S.qw=null;qPaint();$('qPop').hidden=true};
 $('quickBtn').onclick=()=>$('qOpen').click();
 $('qOpen').onclick=()=>{closeSide();S.folder='quick';render();requestAnimationFrame(()=>{$('main').scrollTop=$('main').scrollHeight})};
