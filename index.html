@@ -203,7 +203,8 @@ svg.fo{fill:var(--c);stroke:var(--line)}
 .gbox .pill{width:100%;justify-content:center}
 .status{cursor:pointer}
 .upd{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:12px;background:var(--lav);border:2px solid var(--line);border-radius:99px;padding:6px 6px 6px 18px;box-shadow:3px 3px 0 var(--shadow);white-space:nowrap}
-.upd b{font-weight:900;margin-right:6px}.upd .pill{height:36px}
+.upd b{font-weight:900;margin-right:6px}
+.upd{max-width:calc(100vw - 24px);white-space:normal;line-height:1.3}.upd>span{min-width:0}.upd .pill{flex:none}.upd .pill{height:36px}
 .imp{width:100%;min-height:160px;border:2px solid var(--line);border-radius:12px;padding:10px;font:600 13px/1.5 var(--ff);margin-top:12px;resize:vertical}
 img.miss{background:#f1eef4}
 .wb{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:900;background:#ffffffc0;border:1.5px solid var(--cardink);border-radius:99px;padding:1px 9px 1px 6px;margin:0 0 6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:flex-start}
@@ -516,6 +517,7 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
 </section>
 
 <div class="gate" id="gate" hidden><div class="gbox"><svg viewBox="0 0 100 100" width="76" height="76" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#fbe3ec"/><rect x="30" y="14" width="40" height="44" rx="6" fill="#fff" stroke="#2b3150" stroke-width="4"/><rect x="38" y="24" width="22" height="5" rx="2.5" fill="#e9669a"/><rect x="38" y="34" width="16" height="5" rx="2.5" fill="#7ccbd2"/><path d="M14 44h24l6 6h42v30a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#7ccbd2" stroke="#2b3150" stroke-width="4" stroke-linejoin="round"/><rect x="24" y="66" width="20" height="5" rx="2.5" fill="#fff"/></svg><h1>MEMO</h1><div class="gbody"></div></div></div>
+<div class="upd" id="authBar" hidden><span><b>Signed out</b><span class="jp">ログインが切れて同期が止まっています</span></span><button class="pill pri" id="authBtn">Sign in</button></div>
 <div class="upd" id="upd" hidden><span><b>New version</b><span class="jp">新しいバージョンがあります</span></span><button class="pill pri" id="updBtn">Update</button></div>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -647,7 +649,7 @@ function reauth(){
 async function api(method,url,body,type){
  if(!tokOk()){reauth();throw{code:'auth'}}
  const h={Authorization:'Bearer '+G.tok};if(type)h['Content-Type']=type;
- const r=await fetch(url,{method,headers:h,body});
+ const r=await fetch(url,{method,headers:h,body,cache:'no-store'});
  if(r.status===401){reauth();throw{code:'auth'}}
  if(r.status===403){let j=null;try{j=await r.json()}catch(e){}const why=JSON.stringify(j||'');throw{code:/insufficient|scope|PERMISSION/i.test(why)?'scope':/quota|storage/i.test(why)?'quota':'forbidden',status:403}}
  if(r.status===404||r.status===410)throw{code:'notfound',status:r.status};
@@ -677,10 +679,10 @@ async function ensureFiles(){
  saveLocal();
 }
 let syncing=null,upTimer=null;
-async function pullRemote(){
+async function pullRemote(force){
  const meta=await(await api('GET',DAPI+'/'+W.fid+'?fields=modifiedTime,trashed')).json();
  if(meta.trashed){W.fid='';await ensureFiles();return pullRemote()}
- if(meta.modifiedTime===W.mod)return false;
+ if(!force&&meta.modifiedTime===W.mod)return false;
  let R={};try{R=await(await api('GET',DAPI+'/'+W.fid+'?alt=media')).json()}catch(e){if(e&&e.code==='auth')throw e;R={}}
  const merged=mergeD(W.D,R&&typeof R==='object'?R:{});
  const changedLocal=JSON.stringify(merged)!==JSON.stringify(W.D);
@@ -692,8 +694,8 @@ async function pushRemote(){
  const r=await(await api('PATCH',UAPI+'/'+W.fid+'?uploadType=media&fields=modifiedTime',JSON.stringify(W.D),'application/json')).json();
  W.mod=r.modifiedTime;W.pending=false;saveLocal();
 }
-async function sync(){
- if(syncing)return syncing;if(!tokOk()||!G.cid)return;
+async function sync(force){
+ if(syncing){if(force)return syncing.then(()=>sync(true));return syncing}if(!tokOk()||!G.cid)return;
  syncing=(async()=>{
   try{
    if(S.mode!=='cloud')S.mode='cache';renderStatus();
@@ -701,10 +703,10 @@ async function sync(){
     if(S.email&&W.email&&W.email!==S.email){W={D:{},fid:'',folder:'',photos:'',mod:'',pending:false};ingest({});render()}
     if(S.email){W.email=S.email;saveLocal()}}
    await ensureFiles();
-   const ch=await pullRemote();
+   const ch=await pullRemote(force);
    if(ch){ingest(live(W.D));purgeCycle();render();refreshEditor()}
    if(W.pending)await pushRemote();
-   S.mode='cloud';S.syncErr='';
+   S.mode='cloud';S.syncErr='';S.lastSync=Date.now();
   }catch(e){if(e&&e.code!=='auth'){S.mode='error';S.syncErr=e&&e.code||'error'}}
   renderStatus();
  })().finally(()=>{syncing=null});
@@ -730,12 +732,12 @@ async function init(){
  if(!tokOk()){S.mode=Object.keys(W.D).length?'cache':'loading';render();reauth();return}
  MCP=G.noCal?null:{rest:true};ASSETS=driveAssets;
  S.mode=Object.keys(W.D).length?'cache':'loading';render();
- await sync();render();
+ await sync(true);render();
  setInterval(()=>{if(document.visibilityState==='visible')sync()},45e3);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){sync();checkUpdate()}});
  checkUpdate();
 }
-const APP_VER='2026.11.29e';
+const APP_VER='2026.12.01';
 function hardReload(){flushAll();saveLocal();location.replace(location.pathname+'?r='+Date.now())}
 let updChecked=0;
 async function checkUpdate(){
@@ -745,7 +747,7 @@ async function checkUpdate(){
 function settings(){
  sheet({title:'Settings',jp:(S.email||W.email?'Google: '+(S.email||W.email)+' ・ ':'')+'設定 ・ version '+APP_VER,actions:[
   {en:'Reload app',jp:'アプリを再読み込み（更新を反映）',run:hardReload},
-  {en:'Sync now',jp:'今すぐ同期',cls:'pri',run:()=>sync().then(()=>toast('Synced','同期しました'))},
+  {en:'Sync now',jp:'今すぐ同期',cls:'pri',run:()=>sync(true).then(()=>toast('Synced','同期しました'))},
   {en:'Import from Claude',jp:'Claude版のデータを取り込む',run:importDialog},
   {en:'Open Drive folder',jp:'Driveのフォルダを開く',run:()=>{if(W.folder)window.open('https://drive.google.com/drive/folders/'+W.folder,'_blank')}},
   {en:'Switch Google account',jp:'別のGoogleアカウントでログイン',run:()=>{lset('memo-tok','');G.tok=null;S.email='';signIn('select_account consent')}},
@@ -824,7 +826,9 @@ function renderSide(){
  $('nav2').innerHTML=fl.length?fl.map(([id,f])=>navItem(id,f.name,'',`<svg class="i fo c-${f.color}" width="20" height="20"><use href="#i-folder"/></svg>`,ms.filter(m=>m.folder===id).length)).join(''):`<li style="padding:2px 10px"><span class="jp" style="white-space:normal">＋ でフォルダを作れます</span></li>`;
 }
 function renderStatus(){
- const m={signin:['warn','Signed out','ログインしてください'],loading:['','Loading…','読み込み中'],cache:['','Syncing…','Google Driveと同期中'],cloud:['ok','Saved to Drive',(S.email||W.email||'')+' のDrive「Memo app」'],slow:['warn','Offline','つながりません。表示が古いかもしれません'],error:['warn','Sync failed','保存できませんでした。タップで再試行'],local:['warn','This device only','この端末だけに保存中']}[S.mode];
+ $('authBar').hidden=!(S.mode==='signin'&&lget('memo-signed')==='1'&&$('gate').hidden);
+ if(S.mode==='error'&&S.syncErr==='auth')$('authBar').hidden=false;
+ const m={signin:['warn','Signed out','ログインしてください'],loading:['','Loading…','読み込み中'],cache:['','Syncing…','Google Driveと同期中'],cloud:['ok','Saved to Drive',(S.email||W.email||'')+' のDrive「Memo app」'+(S.lastSync?' ・ 同期 '+new Date(S.lastSync).getHours()+':'+p2(new Date(S.lastSync).getMinutes()):'')],slow:['warn','Offline','つながりません。表示が古いかもしれません'],error:['warn','Sync failed','同期できませんでした。タップして Sync now を押してください'],local:['warn','This device only','この端末だけに保存中']}[S.mode];
  $('status').className='status '+m[0];
  $('status').lastElementChild.innerHTML=`<b>${m[1]}</b><span class="jp">${m[2]}</span>`;
 }
@@ -1417,6 +1421,7 @@ setInterval(()=>{const now=Date.now(),t=today();
  lastChk=now;},20000);
 $('reloadBtn').onclick=e=>{e.stopPropagation();hardReload()};
 $('updBtn').onclick=hardReload;
+$('authBtn').onclick=()=>{flushAll();saveLocal();signIn('')};
 render();init();
 }
 </script>
