@@ -638,19 +638,29 @@ function signIn(prompt){
  if(!G.cid){showGate();return}
  const q=new URLSearchParams({client_id:G.cid,redirect_uri:location.origin+location.pathname,response_type:'token',scope:SCOPES,include_granted_scopes:'true'});
  if(prompt)q.set('prompt',prompt);
+ if((!prompt||prompt==='none')&&W.email)q.set('login_hint',W.email);
  try{sessionStorage.setItem('memo-silent',String(Date.now()))}catch(e){}
  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+q.toString();
+}
+let authStuck=false;
+const idle=()=>!S.open&&!$('qIn').value.trim()&&!$('dlg').classList.contains('on');
+/* token expired: renew by itself when nothing is being typed, otherwise show the banner */
+function needAuth(){
+ if(navigator.onLine===false){S.mode='slow';renderStatus();return}
+ if(!authStuck&&idle()&&!(document.hidden&&isIOS)){flushAll();reauth();return}
+ S.mode='signin';renderStatus();
 }
 function reauth(){
  lset('memo-tok','');G.tok=null;saveLocal();
  let last=0;try{last=+sessionStorage.getItem('memo-silent')||0}catch(e){}
- if(lget('memo-signed')==='1'&&Date.now()-last>30e3)signIn('none');else{S.mode='signin';render()}
+ if(lget('memo-signed')==='1'&&Date.now()-last>30e3)signIn('none');else{authStuck=true;S.mode='signin';render()}
 }
 async function api(method,url,body,type){
- if(!tokOk()){reauth();throw{code:'auth'}}
+ if(!tokOk()){needAuth();throw{code:'auth'}}
  const h={Authorization:'Bearer '+G.tok};if(type)h['Content-Type']=type;
- const r=await fetch(url,{method,headers:h,body,cache:'no-store'});
- if(r.status===401){reauth();throw{code:'auth'}}
+ const ac=new AbortController();setTimeout(()=>ac.abort(),body instanceof Blob?120e3:/alt=media|uploadType/.test(url)?30e3:12e3);
+ const r=await fetch(url,{method,headers:h,body,cache:'no-store',signal:ac.signal});
+ if(r.status===401){G.tok=null;lset('memo-tok','');needAuth();throw{code:'auth'}}
  if(r.status===403){let j=null;try{j=await r.json()}catch(e){}const why=JSON.stringify(j||'');throw{code:/insufficient|scope|PERMISSION/i.test(why)?'scope':/quota|storage/i.test(why)?'quota':'forbidden',status:403}}
  if(r.status===404||r.status===410)throw{code:'notfound',status:r.status};
  if(!r.ok)throw{code:'http',status:r.status};
@@ -683,19 +693,23 @@ async function pullRemote(force){
  const meta=await(await api('GET',DAPI+'/'+W.fid+'?fields=modifiedTime,trashed')).json();
  if(meta.trashed){W.fid='';await ensureFiles();return pullRemote()}
  if(!force&&meta.modifiedTime===W.mod)return false;
- let R={};try{R=await(await api('GET',DAPI+'/'+W.fid+'?alt=media')).json()}catch(e){if(e&&e.code==='auth')throw e;R={}}
- const merged=mergeD(W.D,R&&typeof R==='object'?R:{});
+ const txt=await(await api('GET',DAPI+'/'+W.fid+'?alt=media')).text();let R={};if(txt.trim())R=JSON.parse(txt);if(!R||typeof R!=='object')R={};
+ const merged=mergeD(W.D,R);
  const changedLocal=JSON.stringify(merged)!==JSON.stringify(W.D);
- W.D=merged;W.mod=meta.modifiedTime;if(JSON.stringify(R)!==JSON.stringify(merged))W.pending=true;saveLocal();
+ W.D=merged;W.mod=meta.modifiedTime;if(Object.keys(merged).some(k=>!R[k]||(merged[k]._t||0)>(R[k]._t||0)))W.pending=true;saveLocal();
  return changedLocal;
 }
 async function pushRemote(){
  const cut=Date.now()-60*864e5;for(const k in W.D){const d=W.D[k];if(d&&d.deleted&&d._t<cut)delete W.D[k]}
- const r=await(await api('PATCH',UAPI+'/'+W.fid+'?uploadType=media&fields=modifiedTime',JSON.stringify(W.D),'application/json')).json();
- W.mod=r.modifiedTime;W.pending=false;saveLocal();
+ W.pending=false; /* edits made while sending set this again */
+ try{const r=await(await api('PATCH',UAPI+'/'+W.fid+'?uploadType=media&fields=modifiedTime',JSON.stringify(W.D),'application/json')).json();W.mod=r.modifiedTime}
+ catch(e){W.pending=true;saveLocal();throw e}
+ saveLocal();
 }
 async function sync(force){
- if(syncing){if(force)return syncing.then(()=>sync(true));return syncing}if(!tokOk()||!G.cid)return;
+ if(syncing){if(force)return syncing.then(()=>sync(true));return syncing}if(!G.cid)return false;
+ if(!tokOk()){if(lget('memo-signed')==='1')needAuth();return false}
+ let ok=false;
  syncing=(async()=>{
   try{
    if(S.mode!=='cloud')S.mode='cache';renderStatus();
@@ -705,14 +719,14 @@ async function sync(force){
    await ensureFiles();
    const ch=await pullRemote(force);
    if(ch){ingest(live(W.D));purgeCycle();render();refreshEditor()}
-   if(W.pending)await pushRemote();
-   S.mode='cloud';S.syncErr='';S.lastSync=Date.now();
+   for(let i=0;W.pending&&i<3;i++)await pushRemote();
+   ok=true;S.mode='cloud';S.syncErr='';S.lastSync=Date.now();
   }catch(e){if(e&&e.code!=='auth'){S.mode='error';S.syncErr=e&&e.code||'error'}}
-  renderStatus();
+  renderStatus();return ok;
  })().finally(()=>{syncing=null});
  return syncing;
 }
-function schedulePush(){W.pending=true;saveLocal();clearTimeout(upTimer);upTimer=setTimeout(sync,1200)}
+function schedulePush(){W.pending=true;saveLocal();clearTimeout(upTimer);upTimer=setTimeout(()=>sync(),300)}
 function driveBackend(){
  return{set:async(id,o)=>{W.D[id]={...o,_t:Date.now()};schedulePush()},del:async id=>{W.D[id]={deleted:true,_t:Date.now()};schedulePush()}};
 }
@@ -724,20 +738,24 @@ function showGate(){
  g.querySelector('.gbody').innerHTML=`<p class="gl"><b>SIGN IN</b><span class="jp">Googleでログイン</span></p><p class="gt">メモと写真は、あなたのGoogle Driveの「Memo app」フォルダに保存されます。通知はGoogleカレンダーから届きます。</p>${G.err?`<p class="gt err">ログインできませんでした（${esc(G.err)}）。もう一度お試しください。</p>`:''}<button class="pill pri" id="gIn">Sign in with Google</button>`;
  $('gIn').onclick=()=>signIn('consent');
 }
+function startLoop(){
+ const wake=()=>{if(document.visibilityState==='visible'&&$('gate').hidden){sync();checkUpdate()}};
+ setInterval(()=>{if(document.visibilityState==='visible'&&$('gate').hidden)sync()},8e3);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake();else setTimeout(()=>{if(W.pending&&tokOk()){clearTimeout(upTimer);sync()}},0)});
+ for(const ev of ['focus','pageshow','online'])window.addEventListener(ev,wake);
+}
 async function init(){
- backend=driveBackend();
+ backend=driveBackend();startLoop();
  ingest(live(W.D));purgeCycle();
  if(!G.cid||(!tokOk()&&lget('memo-signed')!=='1')){S.mode='signin';render();showGate();return}
  $('gate').hidden=true;
- if(!tokOk()){S.mode=Object.keys(W.D).length?'cache':'loading';render();reauth();return}
+ if(!tokOk()){S.mode=Object.keys(W.D).length?'cache':'loading';render();needAuth();return}
  MCP=G.noCal?null:{rest:true};ASSETS=driveAssets;
  S.mode=Object.keys(W.D).length?'cache':'loading';render();
  await sync(true);render();
- setInterval(()=>{if(document.visibilityState==='visible')sync()},45e3);
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){sync();checkUpdate()}});
  checkUpdate();
 }
-const APP_VER='2026.12.01';
+const APP_VER='2026.12.20';
 function hardReload(){flushAll();saveLocal();location.replace(location.pathname+'?r='+Date.now())}
 let updChecked=0;
 async function checkUpdate(){
@@ -747,7 +765,7 @@ async function checkUpdate(){
 function settings(){
  sheet({title:'Settings',jp:(S.email||W.email?'Google: '+(S.email||W.email)+' ・ ':'')+'設定 ・ version '+APP_VER,actions:[
   {en:'Reload app',jp:'アプリを再読み込み（更新を反映）',run:hardReload},
-  {en:'Sync now',jp:'今すぐ同期',cls:'pri',run:()=>sync(true).then(()=>toast('Synced','同期しました'))},
+  {en:'Sync now',jp:'今すぐ同期',cls:'pri',run:()=>sync(true).then(ok=>ok?toast('Synced','同期しました'):toast('Not synced','同期できませんでした'))},
   {en:'Import from Claude',jp:'Claude版のデータを取り込む',run:importDialog},
   {en:'Open Drive folder',jp:'Driveのフォルダを開く',run:()=>{if(W.folder)window.open('https://drive.google.com/drive/folders/'+W.folder,'_blank')}},
   {en:'Switch Google account',jp:'別のGoogleアカウントでログイン',run:()=>{lset('memo-tok','');G.tok=null;S.email='';signIn('select_account consent')}},
