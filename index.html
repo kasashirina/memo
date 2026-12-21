@@ -429,7 +429,14 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
 .gview{overflow:auto;border:2px solid var(--cardink);border-radius:14px;background:#fff;margin-top:12px;max-height:60vh}
 .gt.ro{min-width:100%}
 .gt.ro td{padding:7px 10px;min-width:70px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;font-weight:600;line-height:1.5}
-.gt.ro td.c{text-align:center;font-size:17px}
+.gt.ro td.c{text-align:center;vertical-align:middle}
+.rck{display:inline-grid;place-items:center;width:24px;height:24px;border:2px solid var(--cardink);border-radius:7px;background:#fff;color:var(--cardink);vertical-align:-5px;flex:none}
+.rck.on{background:var(--accent)}
+.rck svg.i{width:16px;height:16px;stroke-width:3.2}
+.shbody .rck{margin-right:10px}
+.shbody .tck{cursor:pointer}
+.shbody div.done{text-decoration:none;opacity:1}
+.shbody .done .ckt{text-decoration:line-through 2px #2b315070;opacity:.6}
 .shv{position:fixed;inset:0;z-index:35;background:var(--bg);overflow-y:auto;padding:max(18px,env(safe-area-inset-top)) 14px 40px}
 .shbox{max-width:680px;margin:0 auto;background:var(--c);border:2px solid var(--line);border-radius:20px;box-shadow:6px 6px 0 var(--shadow);padding:18px 18px 16px;color:var(--cardink)}
 .shtop{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:8px;row-gap:2px;margin-bottom:10px}
@@ -906,7 +913,7 @@ async function init(){
  await sync(true);render();
  checkUpdate();
 }
-const APP_VER='2026.12.23';
+const APP_VER='2026.12.23b';
 function hardReload(){flushAll();saveLocal();location.replace(location.pathname+'?r='+Date.now())}
 let updChecked=0;
 async function checkUpdate(){
@@ -1584,7 +1591,7 @@ function paintTabs(m){
  $('edwrap').hidden=onG;GW.hidden=!onG;
  if(onG)renderGrid();else{GW.innerHTML='';requestAnimationFrame(renderHL)}
 }
-function gridView(g){return`<div class="gview"><table class="gt ro">${roCols(g)}<tbody>${g.rows.map((x,i)=>`<tr${rhStyle(g,i)}>${x.map((c,j)=>isCk(g,i,j)?`<td class="c${cfc(g,i,j)}">${c?'☑':'☐'}${lkA(g,i,j)}</td>`:`<td class="${cfc(g,i,j).trim()}">${lkOf(g,i,j)?lkT(g,i,j,c):esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function gridView(g){return`<div class="gview"><table class="gt ro">${roCols(g)}<tbody>${g.rows.map((x,i)=>`<tr${rhStyle(g,i)}>${x.map((c,j)=>isCk(g,i,j)?`<td class="c${cfc(g,i,j)}"><span class="rck${c?' on':''}">${c?ico('check'):''}</span>${lkA(g,i,j)}</td>`:`<td class="${cfc(g,i,j).trim()}">${lkOf(g,i,j)?lkT(g,i,j,c):esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function renderGrid(){
  const m=S.memos[S.open];if(!m||!m.grid){GW.innerHTML='';return}const g=m.grid;
  const old=GW.querySelector('.gscroll'),sx=old?old.scrollLeft:0,sy=old?old.scrollTop:0;
@@ -1722,14 +1729,14 @@ async function readShare(s){const u=unb64u(s.slice(1));const raw=s[0]==='z'?awai
  return{t:str(o.t,300),b:str(o.b,200000),c:col(o.c),g:cleanGrid(o.g),d:dstr(o.d),h:tstr(o.h),r:REPS.includes(o.r)?o.r:'',id:typeof o.id==='string'&&/^[\w-]{1,80}$/.test(o.id)?o.id:'',u:num(o.u),l:cleanLinks(o.l)}}
 function linkify(l){let out='',p=0;for(const mm of l.matchAll(URL_RE)){out+=esc(l.slice(p,mm.index))+`<a href="${esc(mm[0])}" target="_blank" rel="noopener noreferrer">${esc(mm[0])}</a>`;p=mm.index+mm[0].length}return out+esc(l.slice(p))}
 function bodyHTML(t,tap){if(!t.trim())return'';return t.replace(/\s+$/,'').split('\n').map((l,i)=>{const h=l.match(HRE),ck=l.match(CKRE);
- if(h)return`<div class="h h${h[1].length}">${linkify(h[2])}</div>`;if(ck)return`<div class="${ck[2]==='☑'?'done':''}${tap?' tck':''}"${tap?` data-sl="${i}"`:''}>${linkify(l)}</div>`;return`<div>${linkify(l)||'​'}</div>`}).join('')}
+ if(h)return`<div class="h h${h[1].length}">${linkify(h[2])}</div>`;if(ck)return`<div class="${ck[2]==='☑'?'done':''}${tap?' tck':''}"${tap?` data-sl="${i}"`:''}>${esc(ck[1])}<span class="rck${ck[2]==='☑'?' on':''}">${ck[2]==='☑'?ico('check'):''}</span><span class="ckt">${linkify(l.slice(ck[0].length))}</span></div>`;return`<div>${linkify(l)||'​'}</div>`}).join('')}
 const shareText=o=>(o.t?`【${o.t}】\n`:'')+memoText({body:o.b,grid:o.g,links:o.l});
 let SHO=null,SHM='',SHE=false,SHD=false;
 const shOwn=()=>SHM==='recv'&&lget('memo-signed')==='1';
 const shOrig=()=>{const o=SHO;if(!o||!o.id||!shOwn())return null;const d=W.D[o.id];return d&&!d.deleted&&d.kind==='memo'?d:null};
 function shPack(o){const x={v:1,t:o.t,b:o.b,c:o.c,id:o.id,u:o.u};if(o.l&&o.l.length)x.l=o.l;if(o.g)x.g=o.g;if(o.d){x.d=o.d;if(o.h)x.h=o.h;if(o.r)x.r=o.r}return x}
 function shGridEdit(g){return`<div class="gscroll shg"><table class="gt">${roCols(g)}<tbody>${g.rows.map((x,i)=>`<tr>${x.map((c,j)=>isCk(g,i,j)?`<td class="gk${cfc(g,i,j)}"><button data-sk="${i},${j}" aria-pressed="${!!c}" aria-label="Check">${c?ico('check'):''}</button>${lkA(g,i,j)}</td>`:`<td class="${g.cols[j]==='check'?'gkh':''}${cfc(g,i,j)}"><textarea rows="1" data-sr="${i}" data-sc="${j}" spellcheck="false"${rhStyle(g,i,1)}>${esc(c)}</textarea>${lkA(g,i,j)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="gbar" style="margin-top:8px"><button class="pill" data-sv="row">+ Row<span class="jp">行</span></button></div>`}
-function shGridView(g){return`<div class="gview"><table class="gt ro">${roCols(g)}<tbody>${g.rows.map((x,i)=>`<tr${rhStyle(g,i)}>${x.map((c,j)=>isCk(g,i,j)?`<td class="c tck${cfc(g,i,j)}" data-sk="${i},${j}">${c?'☑':'☐'}${lkA(g,i,j)}</td>`:`<td class="${cfc(g,i,j).trim()}">${lkOf(g,i,j)?lkT(g,i,j,c):esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function shGridView(g){return`<div class="gview"><table class="gt ro">${roCols(g)}<tbody>${g.rows.map((x,i)=>`<tr${rhStyle(g,i)}>${x.map((c,j)=>isCk(g,i,j)?`<td class="c tck${cfc(g,i,j)}" data-sk="${i},${j}"><span class="rck${c?' on':''}">${c?ico('check'):''}</span>${lkA(g,i,j)}</td>`:`<td class="${cfc(g,i,j).trim()}">${lkOf(g,i,j)?lkT(g,i,j,c):esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function shareView(o,mode){SHO=o;SHM=mode;SHE=false;SHD=false;shRender();$('shv').hidden=false;$('shv').scrollTop=0}
 function shRender(){
  const o=SHO,mode=SHM,recv=mode==='recv',own=shOwn(),orig=shOrig();
