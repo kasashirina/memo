@@ -274,6 +274,24 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
 .scrim.on{opacity:1;pointer-events:auto}
 .ed{position:fixed;top:0;right:0;bottom:0;width:min(580px,100%);z-index:21;background:var(--c);color:var(--cardink);border-left:2px solid var(--line);display:flex;flex-direction:column;transform:translateX(105%);visibility:hidden;transition:transform .22s ease,visibility .22s;padding:calc(14px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) 18px}
 .ed.on{transform:none;visibility:visible}
+.ed:not(.view) #edView,.ed:not(.view) #edViewTop,.ed:not(.view) #edEdit{display:none!important}
+.ed.view #edTitle,.ed.view .chips,.ed.view .pop,.ed.view #toc,.ed.view #edTabs,.ed.view #edwrap,.ed.view #gwrap,.ed.view #edH,.ed.view #edCk,.ed.view #edGrid,.ed.view .lk button,.ed.view #edMeta{display:none!important}
+.ed.view{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ed.view>*{flex-shrink:0}
+.ed.view .edbar{position:sticky;top:calc(-14px - env(safe-area-inset-top));z-index:3;background:var(--c);margin:calc(-14px - env(safe-area-inset-top)) -4px 0;padding:calc(14px + env(safe-area-inset-top)) 4px 8px}
+.ed.view .edfoot{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom));background:var(--c);margin-bottom:calc(-14px - env(safe-area-inset-bottom));padding:10px 0 calc(14px + env(safe-area-inset-bottom));margin-top:auto}
+.ed .ebtn{height:40px;padding:0 16px;gap:6px}
+.ed .ebtn .jp{font-size:10px;font-weight:700;opacity:.75}
+.evtop{margin:14px 0 10px}
+.evtop h1{margin:0;font-size:22px;font-weight:900;line-height:1.35;overflow-wrap:anywhere;color:var(--cardink)}
+.evtop .evm{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.evtop .evm span{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:900;border:1.5px solid var(--cardink);border-radius:99px;padding:2px 10px;background:#ffffffb3}
+.evtop .evm svg.i{width:13px;height:13px}
+.evbody{padding-bottom:10px}
+.evbody .gview{max-height:none}
+.evbody .shbody{font-size:var(--fs,16px)}
+.evbody .gt.ro td{font-size:calc(var(--fs,16px) - 1px)}
+.evempty{opacity:.55;font-weight:700;padding:16px 4px}
 .edbar{display:flex;gap:8px;align-items:center}
 .edbar .sp{flex:1}
 .ed .sq{background:#ffffffd0;color:var(--cardink);border-color:var(--cardink)}
@@ -573,6 +591,7 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
  <div class="edbar">
   <button class="sq" id="edClose" aria-label="Close"><svg class="i" width="20" height="20"><use href="#i-back"/></svg></button>
   <span class="sp"></span>
+  <button class="pill pri ebtn" id="edEdit" aria-label="Edit"><svg class="i" width="18" height="18"><use href="#i-edit"/></svg>Edit<span class="jp">編集</span></button>
   <button class="sq" id="edH" aria-label="Heading" title="見出しにする（行頭に #）"><b style="font-weight:900;font-size:17px">H</b></button>
   <button class="sq" id="edCk" aria-label="Checklist" title="チェックボックス（行頭に ☐）"><svg class="i" width="20" height="20"><use href="#i-cbox"/></svg></button>
   <button class="sq" id="edGrid" aria-label="Table" title="表（行と列）"><svg class="i" width="20" height="20"><use href="#i-table"/></svg></button>
@@ -602,11 +621,13 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
   <div class="sync" id="edSync"></div>
  </div>
  <nav class="toc" id="toc" aria-label="Contents" hidden></nav>
+ <div class="evtop" id="edViewTop"></div>
  <div class="thumbs" id="thumbs" hidden></div>
  <div class="links" id="edLinks" hidden></div>
  <div class="edtabs" id="edTabs" hidden><button data-tab="text">Text<span class="jp">文章</span></button><button data-tab="grid">Table<span class="jp">表</span></button></div>
  <div class="edwrap c-pink" id="edwrap"><div class="hl" id="hl" aria-hidden="true"></div><textarea id="edBody" spellcheck="false"></textarea><div class="ckl" id="ckl" aria-hidden="true"></div></div>
  <div class="gwrap" id="gwrap" hidden></div>
+ <div class="evbody" id="edView"></div>
  <div class="edfoot">
   <span class="meta" id="edMeta"></span>
   <a class="pill lk" id="edLink" target="_blank" rel="noopener noreferrer" hidden><svg class="i" width="20" height="20"><use href="#i-ext"/></svg>Open Link</a>
@@ -885,7 +906,7 @@ async function init(){
  await sync(true);render();
  checkUpdate();
 }
-const APP_VER='2026.12.22d';
+const APP_VER='2026.12.23';
 function hardReload(){flushAll();saveLocal();location.replace(location.pathname+'?r='+Date.now())}
 let updChecked=0;
 async function checkUpdate(){
@@ -1289,7 +1310,7 @@ function preview(id){
  const ttl=m.title||plain(m.body).trim().split('\n')[0]||'Untitled';
  $('box').innerHTML=`<h2>${esc(ttl)}</h2><span class="jp">${m.date?esc(whenLabel(m))+' ・ ':''}${esc(fmt(m.updated))}</span><div class="pv2 c-${m.color}">${(m.imgs||[]).map(x=>`<img data-gid="${esc(x)}" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="">`).join('')}${esc(plain(m.body))||(m.grid?'':'<span style="opacity:.5">Empty</span>')}</div>${m.grid?gridView(m.grid):''}<div class="row"><button class="pill" data-pa="copy">${ico('copy')}Copy</button><button class="pill" data-pa="x">Close</button><button class="pill pri" data-pa="open">${ico('edit')}Open</button></div>`;
  $('dlg').classList.add('on');
- $('box').querySelector('.row').onclick=e=>{const b=e.target.closest('[data-pa]');if(!b)return;const a=b.dataset.pa;if(a==='copy'){copyText(memoText(m)||m.title,'Copied','コピーしました');return}$('dlg').classList.remove('on');if(a==='open')openEditor(id)};
+ $('box').querySelector('.row').onclick=e=>{const b=e.target.closest('[data-pa]');if(!b)return;const a=b.dataset.pa;if(a==='copy'){copyText(memoText(m)||m.title,'Copied','コピーしました');return}$('dlg').classList.remove('on');if(a==='open')openEditor(id,false,true)};
 }
 let lp=null,lpFired=false;
 $('list').addEventListener('pointerdown',e=>{const c=e.target.closest('.card,.bub');if(!c||e.target.closest('button')||e.button>0)return;lpFired=false;const x=e.clientX,y=e.clientY;clearTimeout(lp&&lp.t);lp={x,y,t:setTimeout(()=>{lpFired=true;if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}preview(c.dataset.id)},450)}});
@@ -1355,7 +1376,7 @@ function fillFolderSelect(cur){
  $('edFolder').value=cur&&S.folders[cur]?cur:'';
 }
 function paintEditor(m){
- ed.className='ed on c-'+m.color;$('edwrap').className='edwrap c-'+m.color;
+ ed.className='ed on c-'+m.color+(S.view?' view':'');$('edwrap').className='edwrap c-'+m.color;
  $('edPin').classList.toggle('on',m.pinned);$('edPin').setAttribute('aria-pressed',m.pinned);
  for(const b of $('edColors').children)b.setAttribute('aria-pressed',b.dataset.c===m.color);
  $('chPhoto').hidden=!ASSETS;paintThumbs(m);paintLinks(m);
@@ -1398,20 +1419,44 @@ function linkAtCaret(){
  let hit=null;for(const mm of line.matchAll(URL_RE)){if(a-ls>=mm.index&&a-ls<=mm.index+mm[0].length){hit=mm[0];break}}
  if(hit){L.href=hit;L.hidden=false;L.title=hit}else L.hidden=true;
 }
-function openEditor(id,focusTitle){
- const m=S.memos[id];if(!m)return;S.open=id;gsel=null;$('popDate').hidden=true;$('popColor').hidden=true;
+function renderView(m){
+ m=m||S.memos[S.open];if(!m)return;
+ const fo=m.folder&&S.folders[m.folder],meta=[];
+ meta.push(`<span>${ico('folder')}${esc(m.temp?'Quick':fo?fo.name:'Unfiled')}</span>`);
+ if(m.date)meta.push(`<span>${ico('cal')}${esc(whenLabel(m))}</span>`);
+ meta.push(`<span>${esc(fmt(m.updated))}</span>`);
+ $('edViewTop').innerHTML=`${m.title?`<h1>${esc(m.title)}</h1>`:''}<div class="evm">${meta.join('')}</div>`;
+ const empty=!m.body.trim()&&!m.grid&&!(m.links||[]).length&&!(m.imgs||[]).length;
+ $('edView').innerHTML=(m.body.trim()?`<div class="shbody">${bodyHTML(m.body,true)}</div>`:'')+(m.grid?shGridView(m.grid):'')+(empty?`<div class="evempty">Empty ・ 何も書かれていません。Edit で書けます</div>`:'');
+}
+function setView(on){
+ const m=S.memos[S.open];if(!m)return;S.view=on;paintEditor(m);
+ if(on){renderView(m);ed.scrollTop=0}
+ else{ed.scrollTop=0;$('edTitle').value=m.title;$('edBody').value=m.body;renderToc(m);paintTabs(m);requestAnimationFrame(renderHL)}
+}
+$('edEdit').addEventListener('click',()=>setView(false));
+$('edView').addEventListener('click',e=>{
+ const m=S.memos[S.open];if(!m||!S.view||e.target.closest('a'))return;
+ const sl=e.target.closest('[data-sl]');if(sl){const ls=m.body.split('\n'),i=+sl.dataset.sl,mm=(ls[i]||'').match(CKRE);if(!mm)return;
+  ls[i]=ls[i].slice(0,mm[1].length)+(mm[2]==='☐'?'☑':'☐')+ls[i].slice(mm[1].length+1);const b=ls.join('\n');$('edBody').value=b;edit({body:b});renderView();return}
+ const sk=e.target.closest('[data-sk]');if(sk&&m.grid){const [i,j]=sk.dataset.sk.split(',').map(Number);if(!m.grid.rows[i])return;m.grid.rows[i][j]=m.grid.rows[i][j]?'':'1';edit({grid:m.grid});renderView()}
+});
+function openEditor(id,focusTitle,editNow){
+ const m=S.memos[id];if(!m)return;S.open=id;gsel=null;
+ S.view=!(focusTitle||editNow||(!m.title.trim()&&!m.body.trim()&&!m.grid&&!(m.links||[]).length&&!(m.imgs||[]).length));$('popDate').hidden=true;$('popColor').hidden=true;
  $('edTitle').value=m.title;$('edBody').value=m.body;fillFolderSelect(m.folder);paintEditor(m);
  renderToc(m);$('edLink').hidden=true;S.tab=m.grid&&!m.body.trim()?'grid':'text';paintTabs(m);
  ed.setAttribute('aria-hidden','false');$('scrim').classList.add('on');closeSide();
+ ed.scrollTop=0;if(S.view)renderView(m);
  $('edBody').scrollTop=0;requestAnimationFrame(renderHL);setTimeout(renderHL,260);
- if(focusTitle||!m.body)setTimeout(()=>(focusTitle?$('edTitle'):$('edBody')).focus({preventScroll:true}),230);
+ if(!S.view&&(focusTitle||!m.body))setTimeout(()=>(focusTitle?$('edTitle'):$('edBody')).focus({preventScroll:true}),230);
 }
 function refreshEditor(){
  const id=S.open;if(!id)return;const m=S.memos[id];
  if(!m){closeEditor(true);toast('Deleted on another device','別の端末で削除されました');return}
  fillFolderSelect(m.folder);
  if(!dirty[id]&&!ed.contains(document.activeElement)){$('edTitle').value=m.title;$('edBody').value=m.body;renderToc(m);renderHL();if(S.tab==='grid')renderGrid()}
- paintEditor(m);if(!m.grid&&S.tab==='grid')S.tab='text';if(!$('gwrap').contains(document.activeElement))paintTabs(m);
+ paintEditor(m);if(S.view)renderView(m);if(!m.grid&&S.tab==='grid')S.tab='text';if(!$('gwrap').contains(document.activeElement))paintTabs(m);
 }
 function closeEditor(skip){
  const id=S.open;S.open=null;
