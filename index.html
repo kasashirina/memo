@@ -256,7 +256,7 @@ img.miss{background:#f1eef4}
 .lgd span{display:inline-flex;align-items:center;gap:6px}.lgd em{font-style:normal;font-weight:600;color:var(--muted);font-size:11px}
 .lgd i{width:22px;height:9px;border-radius:99px;display:inline-block}
 .lgd .log{background:#f6a5c2}.lgd .est{background:#fcdbe7}.lgd .pred{background:#fff5f9;border:1.5px dashed #f4adc6}
-.acts2{display:grid;gap:8px;margin-top:14px}.acts2 .pill{justify-content:center}.acts2 .pill.danger{color:#d4527f}
+.acts2{display:grid;gap:8px;margin-top:14px}.acts2 .pill{justify-content:center;height:auto;min-height:44px;padding:9px 18px;white-space:normal;flex-wrap:wrap;column-gap:8px;row-gap:1px;line-height:1.35;text-align:center}.acts2 .pill.danger{color:#d4527f}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;display:flex;align-items:center;padding-top:0!important;padding-bottom:0!important;line-height:1.2}
 input::-webkit-date-and-time-value{text-align:left;margin:0;line-height:1.2;min-height:1.2em}
 input::-webkit-datetime-edit{padding:0;line-height:1.2}
@@ -364,22 +364,26 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
 .gt td{min-width:120px;max-width:240px}
 .gt td textarea{display:block;width:100%;min-height:40px;border:0;resize:none;outline:0;padding:8px 10px;font:600 16px/1.5 var(--ff);color:var(--cardink);background:transparent;overflow:hidden;border-radius:0}
 .gt td textarea:focus{background:var(--mint);box-shadow:inset 0 0 0 2px var(--accent)}
-.gt tbody tr:first-child td textarea{font-weight:900}
 .gt td.gk,.gt td.gkh{min-width:64px}
-.gt td.gk button{width:26px;height:26px;margin:7px auto;border:2px solid var(--cardink);border-radius:7px;background:#fff;display:grid;place-items:center;padding:0;color:var(--cardink)}
+.gt td.gcf{background:var(--c)}
+.gt td.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+.gsw{gap:10px;margin:4px 0 2px}.gsw button{width:44px;height:44px;border-radius:12px}
+.gbar .pill svg.i{width:18px;height:18px}
+.gt td.gk button{width:21px;height:21px;margin:9.5px auto;border:2px solid var(--cardink);border-radius:6px;background:#fff;display:grid;place-items:center;padding:0;color:var(--cardink)}
 .gt td.gk button[aria-pressed=true]{background:var(--accent)}
-.gt td.gk button svg.i{width:18px;height:18px;stroke-width:3}
+.gt td.gk button svg.i{width:14px;height:14px;stroke-width:3.2}
 .gbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ed .gbar .pill{height:38px}
-.gbar .note{font-size:11px;font-weight:700;opacity:.7;flex:1;min-width:10em}
+.gbar .note{font-size:11px;font-weight:700;opacity:.7;flex-basis:100%}
 .gview{overflow:auto;border:2px solid var(--cardink);border-radius:14px;background:#fff;margin-top:12px;max-height:60vh}
 .gt.ro{min-width:100%}
 .gt.ro td{padding:7px 10px;min-width:70px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;font-weight:600;line-height:1.5}
 .gt.ro td.c{text-align:center;font-size:17px}
-.gt.ro tr:first-child td{font-weight:900;background:var(--c)}
 .shv{position:fixed;inset:0;z-index:35;background:var(--bg);overflow-y:auto;padding:max(18px,env(safe-area-inset-top)) 14px 40px}
 .shbox{max-width:680px;margin:0 auto;background:var(--c);border:2px solid var(--line);border-radius:20px;box-shadow:6px 6px 0 var(--shadow);padding:18px 18px 16px;color:var(--cardink)}
-.shtop{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.shtop{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:8px;row-gap:2px;margin-bottom:10px}
+.shtop .jp{white-space:normal;flex:1;min-width:12em}
+.shtop b{white-space:nowrap}
 .shtop b{font-size:11px;font-weight:900;letter-spacing:.18em}
 .shbox h1{margin:0 0 10px;font-size:22px;font-weight:900;line-height:1.35;overflow-wrap:anywhere}
 .shbody{background:#fff;border:2px solid var(--cardink);border-radius:14px;padding:12px 16px;font-size:16px;font-weight:600;line-height:1.8}
@@ -393,6 +397,10 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
 .shbox .pill{border-color:var(--cardink);color:var(--cardink);background:#fff}
 .shbox .pill.pri{background:var(--accent)}
 .shbox .pill .jp{font-size:10px;opacity:.75;font-weight:700}
+.sht{width:100%;border:0;border-bottom:2px dashed #2b315055;background:none;font:900 21px var(--ff);padding:4px 2px 6px;margin:0 0 10px;outline:0;color:var(--cardink)}
+.shta{display:block;width:100%;min-height:120px;border:2px solid var(--cardink);border-radius:14px;background:#fff;padding:12px 16px;font:600 16px/1.8 var(--ff);color:var(--cardink);resize:none;outline:0;overflow:hidden}
+.shg{max-height:none;margin-top:12px}
+.shbody .tck,.gt.ro td.tck{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .shwhen{display:inline-block;margin:0 0 10px;font-size:13px;font-weight:900;border:1.5px solid var(--cardink);border-radius:99px;padding:2px 10px;background:#fff}
 @media(max-width:420px){.edbar{gap:5px}.edbar .sq{width:36px;height:36px;border-radius:11px}}
 .hl>div{min-height:1.8em;position:relative}
@@ -646,8 +654,11 @@ function cleanGrid(g){
  if(!g||typeof g!=='object'||!Array.isArray(g.rows))return null;
  const rows=g.rows.filter(Array.isArray).slice(0,500);if(!rows.length)return null;
  const n=Math.max(1,Math.min(26,Math.max(Array.isArray(g.cols)?g.cols.length:0,...rows.map(x=>x.length))));
- return{cols:Array.from({length:n},(_,i)=>Array.isArray(g.cols)&&g.cols[i]==='check'?'check':''),rows:rows.map(x=>Array.from({length:n},(_,i)=>str(x[i],2000)))};
+ const o={cols:Array.from({length:n},(_,i)=>Array.isArray(g.cols)&&g.cols[i]==='check'?'check':''),rows:rows.map(x=>Array.from({length:n},(_,i)=>str(x[i],2000)))};
+ if(Array.isArray(g.cl)){const cl=rows.map((_,i)=>Array.from({length:n},(_,j)=>{const v=Array.isArray(g.cl[i])?g.cl[i][j]:'';return CK.includes(v)&&v!=='white'?v:''}));if(cl.some(x=>x.some(Boolean)))o.cl=cl}
+ return o;
 }
+const cfc=(g,i,j)=>{const v=g.cl&&g.cl[i]&&g.cl[i][j];return v?` gcf c-${v}`:''};
 const gridTSV=g=>g.rows.map((x,i)=>x.map((c,j)=>isCk(g,i,j)?(c?'☑':'☐'):c.replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n');
 const CKRE=/^([ \t\u3000]*)([☐☑])[ \u3000]?/;
 function ingest(docs){
@@ -824,7 +835,7 @@ async function init(){
  await sync(true);render();
  checkUpdate();
 }
-const APP_VER='2026.12.21';
+const APP_VER='2026.12.22';
 function hardReload(){flushAll();saveLocal();location.replace(location.pathname+'?r='+Date.now())}
 let updChecked=0;
 async function checkUpdate(){
@@ -1337,7 +1348,7 @@ function linkAtCaret(){
  if(hit){L.href=hit;L.hidden=false;L.title=hit}else L.hidden=true;
 }
 function openEditor(id,focusTitle){
- const m=S.memos[id];if(!m)return;S.open=id;$('popDate').hidden=true;$('popColor').hidden=true;
+ const m=S.memos[id];if(!m)return;S.open=id;gsel=null;$('popDate').hidden=true;$('popColor').hidden=true;
  $('edTitle').value=m.title;$('edBody').value=m.body;fillFolderSelect(m.folder);paintEditor(m);
  renderToc(m);$('edLink').hidden=true;S.tab=m.grid&&!m.body.trim()?'grid':'text';paintTabs(m);
  ed.setAttribute('aria-hidden','false');$('scrim').classList.add('on');closeSide();
@@ -1448,37 +1459,50 @@ function paintTabs(m){
  $('edwrap').hidden=onG;GW.hidden=!onG;
  if(onG)renderGrid();else{GW.innerHTML='';requestAnimationFrame(renderHL)}
 }
-function gridView(g){return`<div class="gview"><table class="gt ro"><tbody>${g.rows.map((x,i)=>`<tr>${x.map((c,j)=>isCk(g,i,j)?`<td class="c">${c?'☑':'☐'}</td>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function gridView(g){return`<div class="gview"><table class="gt ro"><tbody>${g.rows.map((x,i)=>`<tr>${x.map((c,j)=>isCk(g,i,j)?`<td class="c${cfc(g,i,j)}">${c?'☑':'☐'}</td>`:`<td class="${cfc(g,i,j).trim()}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function renderGrid(){
  const m=S.memos[S.open];if(!m||!m.grid){GW.innerHTML='';return}const g=m.grid;
  const old=GW.querySelector('.gscroll'),sx=old?old.scrollLeft:0,sy=old?old.scrollTop:0;
- GW.innerHTML=`<div class="gscroll"><table class="gt"><thead><tr><th class="gc0" title="表のメニュー">⋯</th>${g.cols.map((t,j)=>`<th data-col="${j}">${t==='check'?'☑ ':''}${colName(j)}</th>`).join('')}</tr></thead><tbody>${g.rows.map((x,i)=>`<tr><th data-row="${i}">${i+1}</th>${x.map((c,j)=>isCk(g,i,j)?`<td class="gk"><button data-ck="${i},${j}" aria-pressed="${!!c}" aria-label="Check">${c?ico('check'):''}</button></td>`:`<td${g.cols[j]==='check'?' class="gkh"':''}><textarea rows="1" data-r="${i}" data-c="${j}" spellcheck="false">${esc(c)}</textarea></td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="gbar"><button class="pill" data-gadd="row">+ Row<span class="jp">行</span></button><button class="pill" data-gadd="col">+ Column<span class="jp">列</span></button><span class="note">A・B…や 1・2…をタップ：列や行の追加・削除、チェック列に切り替え</span></div>`;
+ GW.innerHTML=`<div class="gscroll"><table class="gt"><thead><tr><th class="gc0" title="表のメニュー">⋯</th>${g.cols.map((t,j)=>`<th data-col="${j}">${t==='check'?'☑ ':''}${colName(j)}</th>`).join('')}</tr></thead><tbody>${g.rows.map((x,i)=>`<tr><th data-row="${i}">${i+1}</th>${x.map((c,j)=>isCk(g,i,j)?`<td class="gk${cfc(g,i,j)}"><button data-ck="${i},${j}" aria-pressed="${!!c}" aria-label="Check">${c?ico('check'):''}</button></td>`:`<td class="${g.cols[j]==='check'?'gkh':''}${cfc(g,i,j)}"><textarea rows="1" data-r="${i}" data-c="${j}" spellcheck="false">${esc(c)}</textarea></td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="gbar"><button class="pill" data-gadd="row">+ Row<span class="jp">行</span></button><button class="pill" data-gadd="col">+ Column<span class="jp">列</span></button><button class="pill" data-gcolor>${ico('drop')}Color<span class="jp">マスの色</span></button><span class="note">マスをタップしてから Color で色。A・B…や 1・2…をタップすると、列や行ごとの色・追加・削除・チェック列</span></div>`;
  const n=GW.querySelector('.gscroll');n.scrollLeft=sx;n.scrollTop=sy;GW.querySelectorAll('textarea').forEach(grow);
 }
 const cellAt=(r,c)=>GW.querySelector(`textarea[data-r="${r}"][data-c="${c}"]`);
 function gEdit(){const m=S.memos[S.open];if(m)edit({grid:m.grid})}
-function insCol(g,j){if(g.cols.length>=26){toast('Max 26 columns','列は26までです');return false}g.cols.splice(j,0,'');g.rows.forEach(x=>x.splice(j,0,''));return true}
+function insCol(g,j){if(g.cols.length>=26){toast('Max 26 columns','列は26までです');return false}g.cols.splice(j,0,'');g.rows.forEach(x=>x.splice(j,0,''));if(g.cl)g.cl.forEach(x=>x.splice(j,0,''));return true}
+function addRow(g,i){g.rows.splice(i,0,g.cols.map(()=>''));if(g.cl)g.cl.splice(i,0,g.cols.map(()=>''))}
+function delRow(g,i){g.rows.splice(i,1);if(g.cl)g.cl.splice(i,1)}
+function setColor(g,cells,v){if(!g.cl){if(!v)return;g.cl=g.rows.map(x=>x.map(()=>''))}for(const [i,j] of cells)if(g.cl[i])g.cl[i][j]=v;if(!g.cl.some(x=>x.some(Boolean)))delete g.cl}
+function pickColor(title,jp,cur,onPick){
+ $('box').innerHTML=`<div id="pcw"><h2>${esc(title)}</h2><span class="jp">${esc(jp)}</span><div class="sw gsw">${COLORS.filter(c=>c[0]!=='white').map(([k,n])=>`<button class="c-${k}" data-pc="${k}" aria-label="${n}" aria-pressed="${k===cur}"></button>`).join('')}</div><div class="row"><button class="pill" data-pc="">None<span class="jp">色なし</span></button><button class="pill" data-pc="x">Cancel</button></div></div>`;
+ $('dlg').classList.add('on');
+ $('pcw').onclick=e=>{const b=e.target.closest('[data-pc]');if(!b)return;$('dlg').classList.remove('on');if(b.dataset.pc!=='x')onPick(b.dataset.pc)};
+}
 const TRUTHY=/^(☑|✓|✔|✅|x|o|○|◯|1|true|yes|done|済|済み|完了|はい)$/i;
+let gsel=null;
+function markSel(td){GW.querySelectorAll('td.sel').forEach(x=>x.classList.remove('sel'));if(td)td.classList.add('sel')}
+GW.addEventListener('focusin',e=>{const t=e.target;if(t.tagName==='TEXTAREA'){gsel=[+t.dataset.r,+t.dataset.c];markSel(t.closest('td'))}});
+GW.addEventListener('pointerdown',e=>{if(e.target.closest('[data-gcolor]'))e.preventDefault()});
 GW.addEventListener('input',e=>{const t=e.target,m=S.memos[S.open];if(t.tagName!=='TEXTAREA'||!m||!m.grid)return;const x=m.grid.rows[+t.dataset.r];if(!x)return;x[+t.dataset.c]=t.value;grow(t);gEdit()});
 GW.addEventListener('keydown',e=>{
  const t=e.target;if(t.tagName!=='TEXTAREA'||e.key!=='Enter'||e.isComposing||e.keyCode===229||e.shiftKey||e.altKey)return;
  e.preventDefault();const m=S.memos[S.open],g=m.grid,r=+t.dataset.r,c=+t.dataset.c;
- if(r+1>=g.rows.length){if(g.rows.length>=500)return;g.rows.push(g.cols.map(()=>''));gEdit();renderGrid()}
+ if(r+1>=g.rows.length){if(g.rows.length>=500)return;addRow(g,g.rows.length);gEdit();renderGrid()}
  const nx=cellAt(r+1,c);if(nx){nx.focus();nx.setSelectionRange(nx.value.length,nx.value.length)}
 });
 GW.addEventListener('paste',e=>{
  const t=e.target,m=S.memos[S.open];if(t.tagName!=='TEXTAREA'||!m||!m.grid||!e.clipboardData)return;
  const txt=e.clipboardData.getData('text/plain').replace(/\r\n?/g,'\n').replace(/\n+$/,'');if(!/[\t\n]/.test(txt))return;
  e.preventDefault();const g=m.grid,r0=+t.dataset.r,c0=+t.dataset.c;
- txt.split('\n').forEach((line,i)=>{const R=r0+i;if(R>=500)return;while(g.rows.length<=R)g.rows.push(g.cols.map(()=>''));
+ txt.split('\n').forEach((line,i)=>{const R=r0+i;if(R>=500)return;while(g.rows.length<=R)addRow(g,g.rows.length);
   line.split('\t').forEach((v,j)=>{const C=c0+j;if(C>=26)return;while(g.cols.length<=C)insCol(g,g.cols.length);g.rows[R][C]=isCk(g,R,C)?(TRUTHY.test(v.trim())?'1':''):v.slice(0,2000)})});
  gEdit();renderGrid();toast('Pasted','表に貼り付けました');
 });
 GW.addEventListener('click',e=>{
  const m=S.memos[S.open];if(!m||!m.grid)return;const g=m.grid;
- const k=e.target.closest('[data-ck]');if(k){const [r,c]=k.dataset.ck.split(',').map(Number);g.rows[r][c]=g.rows[r][c]?'':'1';gEdit();k.setAttribute('aria-pressed',!!g.rows[r][c]);k.innerHTML=g.rows[r][c]?ico('check'):'';return}
+ const gc=e.target.closest('[data-gcolor]');if(gc){if(!gsel||!g.rows[gsel[0]]||gsel[1]>=g.cols.length){toast('Tap a cell first','先に色をつけるマスをタップしてください');return}const [si,sj]=gsel;pickColor('Cell '+colName(sj)+(si+1),'マス '+colName(sj)+(si+1)+' の色',(g.cl&&g.cl[si]&&g.cl[si][sj])||'',v=>{setColor(g,[[si,sj]],v);gEdit();renderGrid();const t=cellAt(si,sj);markSel(t?t.closest('td'):GW.querySelector(`[data-ck="${si},${sj}"]`)?.closest('td'))});return}
+ const k=e.target.closest('[data-ck]');if(k){const [r,c]=k.dataset.ck.split(',').map(Number);gsel=[r,c];markSel(k.closest('td'));g.rows[r][c]=g.rows[r][c]?'':'1';gEdit();k.setAttribute('aria-pressed',!!g.rows[r][c]);k.innerHTML=g.rows[r][c]?ico('check'):'';return}
  const a=e.target.closest('[data-gadd]');
- if(a){const row=a.dataset.gadd==='row';if(row){if(g.rows.length>=500)return;g.rows.push(g.cols.map(()=>''))}else if(!insCol(g,g.cols.length))return;
+ if(a){const row=a.dataset.gadd==='row';if(row){if(g.rows.length>=500)return;addRow(g,g.rows.length)}else if(!insCol(g,g.cols.length))return;
   gEdit();renderGrid();const sc=GW.querySelector('.gscroll');
   if(row){sc.scrollTop=sc.scrollHeight;const j=g.cols.findIndex((_,j)=>!isCk(g,g.rows.length-1,j)),t=cellAt(g.rows.length-1,j);if(t)t.focus()}else{sc.scrollLeft=sc.scrollWidth;const t=cellAt(0,g.cols.length-1);if(t)t.focus()}
   return}
@@ -1489,22 +1513,24 @@ GW.addEventListener('click',e=>{
 function colMenu(j){
  const g=S.memos[S.open].grid,ck=g.cols[j]==='check',done=()=>{gEdit();renderGrid()};
  const toCheck=()=>{g.cols[j]='check';g.rows.forEach((x,i)=>{if(i>0)x[j]=TRUTHY.test(x[j].trim())?'1':''});done()};
- sheet({title:'Column '+colName(j),jp:'列 '+colName(j)+(ck?' ・ チェック列（1行目は見出し）':''),actions:[
+ sheet({title:'Column '+colName(j),jp:'列 '+colName(j)+' ・ チェック列にしても、1行目は文字のまま残ります',actions:[
+  {en:'Column color',jp:'列に色をつける',run:()=>pickColor('Column '+colName(j),'列 '+colName(j)+' の色','',v=>{setColor(g,g.rows.map((_,i)=>[i,j]),v);done()})},
   {en:'Insert left',jp:'左に列を追加',run:()=>{if(insCol(g,j))done()}},
   {en:'Insert right',jp:'右に列を追加',run:()=>{if(insCol(g,j+1))done()}},
   ck?{en:'Text column',jp:'文字の列に戻す',run:()=>{g.cols[j]='';g.rows.forEach((x,i)=>{if(i>0)x[j]=x[j]?'✓':''});done()}}
-    :{en:'Checkbox column',jp:'チェックボックスの列にする（1行目は見出しのまま）',cls:'pri',run:()=>{
+    :{en:'Checkbox column',jp:'チェックボックスの列にする',cls:'pri',run:()=>{
      const lost=g.rows.some((x,i)=>i>0&&x[j].trim()&&!TRUTHY.test(x[j].trim()));
      if(lost)dialog({title:'Change to checkboxes?',jp:'チェック列にしますか？',text:'この列の2行目から下に入っている文字は消えます（✓・済・○ などはチェック済みになります）。',ok:'Change',onOk:toCheck});else toCheck()}},
-  ...(g.cols.length>1?[{en:'Delete column',jp:'この列を削除',cls:'danger',run:()=>{g.cols.splice(j,1);g.rows.forEach(x=>x.splice(j,1));done()}}]:[])
+  ...(g.cols.length>1?[{en:'Delete column',jp:'この列を削除',cls:'danger',run:()=>{g.cols.splice(j,1);g.rows.forEach(x=>x.splice(j,1));if(g.cl)g.cl.forEach(x=>x.splice(j,1));done()}}]:[])
  ]});
 }
 function rowMenu(i){
  const g=S.memos[S.open].grid,done=()=>{gEdit();renderGrid()},blank=()=>g.cols.map(()=>'');
  sheet({title:'Row '+(i+1),jp:(i+1)+' 行目'+(i===0?'（見出しの行）':''),actions:[
-  {en:'Insert above',jp:'上に行を追加',run:()=>{if(g.rows.length<500){g.rows.splice(i,0,blank());done()}}},
-  {en:'Insert below',jp:'下に行を追加',run:()=>{if(g.rows.length<500){g.rows.splice(i+1,0,blank());done()}}},
-  ...(g.rows.length>1?[{en:'Delete row',jp:'この行を削除',cls:'danger',run:()=>{g.rows.splice(i,1);done()}}]:[])
+  {en:'Row color',jp:'行に色をつける',run:()=>pickColor('Row '+(i+1),(i+1)+' 行目の色','',v=>{setColor(g,g.cols.map((_,j)=>[i,j]),v);done()})},
+  {en:'Insert above',jp:'上に行を追加',run:()=>{if(g.rows.length<500){addRow(g,i);done()}}},
+  {en:'Insert below',jp:'下に行を追加',run:()=>{if(g.rows.length<500){addRow(g,i+1);done()}}},
+  ...(g.rows.length>1?[{en:'Delete row',jp:'この行を削除',cls:'danger',run:()=>{delRow(g,i);done()}}]:[])
  ]});
 }
 function tableMenu(){
@@ -1525,35 +1551,73 @@ $('edTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');
 function b64u(u){let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function unb64u(s){const b=atob(s.replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 async function zip(u,un){if(typeof CompressionStream==='undefined')return null;const cs=un?new DecompressionStream('deflate-raw'):new CompressionStream('deflate-raw');return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(cs)).arrayBuffer())}
-function shareObj(m){const o={v:1,t:m.title,b:m.body,c:m.color};if(m.grid)o.g=m.grid;if(m.date){o.d=m.date;if(m.time)o.h=m.time;if(m.rep)o.r=m.rep}return o}
+function shareObj(m,id){const o={v:1,t:m.title,b:m.body,c:m.color,id:id||'',u:m.updated||0};if(m.grid)o.g=m.grid;if(m.date){o.d=m.date;if(m.time)o.h=m.time;if(m.rep)o.r=m.rep}return o}
 async function shareURL(o){const raw=new TextEncoder().encode(JSON.stringify(o));const z=await zip(raw);return location.origin+location.pathname+'#s='+(z?'z':'j')+b64u(z||raw)}
 async function readShare(s){const u=unb64u(s.slice(1));const raw=s[0]==='z'?await zip(u,true):u;const o=JSON.parse(new TextDecoder().decode(raw));
- return{t:str(o.t,300),b:str(o.b,200000),c:col(o.c),g:cleanGrid(o.g),d:dstr(o.d),h:tstr(o.h),r:REPS.includes(o.r)?o.r:''}}
+ return{t:str(o.t,300),b:str(o.b,200000),c:col(o.c),g:cleanGrid(o.g),d:dstr(o.d),h:tstr(o.h),r:REPS.includes(o.r)?o.r:'',id:typeof o.id==='string'&&/^[\w-]{1,80}$/.test(o.id)?o.id:'',u:num(o.u)}}
 function linkify(l){let out='',p=0;for(const mm of l.matchAll(URL_RE)){out+=esc(l.slice(p,mm.index))+`<a href="${esc(mm[0])}" target="_blank" rel="noopener noreferrer">${esc(mm[0])}</a>`;p=mm.index+mm[0].length}return out+esc(l.slice(p))}
-function bodyHTML(t){if(!t.trim())return'';return t.replace(/\s+$/,'').split('\n').map(l=>{const h=l.match(HRE),ck=l.match(CKRE);
- if(h)return`<div class="h h${h[1].length}">${linkify(h[2])}</div>`;if(ck)return`<div${ck[2]==='☑'?' class="done"':''}>${linkify(l)}</div>`;return`<div>${linkify(l)||'​'}</div>`}).join('')}
+function bodyHTML(t,tap){if(!t.trim())return'';return t.replace(/\s+$/,'').split('\n').map((l,i)=>{const h=l.match(HRE),ck=l.match(CKRE);
+ if(h)return`<div class="h h${h[1].length}">${linkify(h[2])}</div>`;if(ck)return`<div class="${ck[2]==='☑'?'done':''}${tap?' tck':''}"${tap?` data-sl="${i}"`:''}>${linkify(l)}</div>`;return`<div>${linkify(l)||'​'}</div>`}).join('')}
 const shareText=o=>(o.t?`【${o.t}】\n`:'')+memoText({body:o.b,grid:o.g});
-let SHO=null,SHM='';
-function shareView(o,mode){
- SHO=o;SHM=mode;const own=mode==='recv'&&lget('memo-signed')==='1';
+let SHO=null,SHM='',SHE=false,SHD=false;
+const shOwn=()=>SHM==='recv'&&lget('memo-signed')==='1';
+const shOrig=()=>{const o=SHO;if(!o||!o.id||!shOwn())return null;const d=W.D[o.id];return d&&!d.deleted&&d.kind==='memo'?d:null};
+function shPack(o){const x={v:1,t:o.t,b:o.b,c:o.c,id:o.id,u:o.u};if(o.g)x.g=o.g;if(o.d){x.d=o.d;if(o.h)x.h=o.h;if(o.r)x.r=o.r}return x}
+function shGridEdit(g){return`<div class="gscroll shg"><table class="gt"><tbody>${g.rows.map((x,i)=>`<tr>${x.map((c,j)=>isCk(g,i,j)?`<td class="gk${cfc(g,i,j)}"><button data-sk="${i},${j}" aria-pressed="${!!c}" aria-label="Check">${c?ico('check'):''}</button></td>`:`<td class="${g.cols[j]==='check'?'gkh':''}${cfc(g,i,j)}"><textarea rows="1" data-sr="${i}" data-sc="${j}" spellcheck="false">${esc(c)}</textarea></td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="gbar" style="margin-top:8px"><button class="pill" data-sv="row">+ Row<span class="jp">行</span></button></div>`}
+function shGridView(g){return`<div class="gview"><table class="gt ro"><tbody>${g.rows.map((x,i)=>`<tr>${x.map((c,j)=>isCk(g,i,j)?`<td class="c tck${cfc(g,i,j)}" data-sk="${i},${j}">${c?'☑':'☐'}</td>`:`<td class="${cfc(g,i,j).trim()}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function shareView(o,mode){SHO=o;SHM=mode;SHE=false;SHD=false;shRender();$('shv').hidden=false;$('shv').scrollTop=0}
+function shRender(){
+ const o=SHO,mode=SHM,recv=mode==='recv',own=shOwn(),orig=shOrig();
  const when=o.d?whenLabel({date:o.d,time:o.h,rep:o.r}):'';
- $('shv').innerHTML=`<div class="shbox c-${o.c}"><div class="shtop"><b>SHARED NOTE</b><span class="jp">${mode==='pre'?'相手にはこう見えます':'共有されたメモ（読むだけ）'}</span></div>${o.t?`<h1>${esc(o.t)}</h1>`:''}${when?`<div class="shwhen">${esc(when)}</div>`:''}<div class="shbody">${bodyHTML(o.b)}</div>${o.g?gridView(o.g):''}
- <div class="row"><button class="pill" data-sv="copy">${ico('copy')}Copy<span class="jp">コピー</span></button>${own?`<button class="pill pri" data-sv="save">Save to my notes<span class="jp">自分のメモに保存</span></button>`:''}<button class="pill${mode==='pre'?' pri':''}" data-sv="close">${mode==='pre'?'Close':own?'Open app':'Close'}</button></div></div>`;
- $('shv').hidden=false;$('shv').scrollTop=0;
+ const top=`<div class="shtop"><b>${SHE?'EDITING':'SHARED NOTE'}</b><span class="jp">${mode==='pre'?'相手にはこう見えます。相手は直してURLで送り返せます':SHE?'直したら Done を押してください':SHD?'直した内容は、まだどこにも保存されていません。新しいURLを送るか、保存してください':'共有されたメモ ・ ☐ はタップでチェック、Edit で書き換え'}</span></div>`;
+ const main=SHE?`<input class="sht" id="svT" placeholder="Title" value="${esc(o.t)}" autocomplete="off"><textarea class="shta" id="svB" placeholder="Text" spellcheck="false">${esc(o.b)}</textarea>${o.g?shGridEdit(o.g):''}`
+  :`${o.t?`<h1>${esc(o.t)}</h1>`:''}${when?`<div class="shwhen">${esc(when)}</div>`:''}<div class="shbody">${bodyHTML(o.b,recv)}</div>${o.g?(recv?shGridView(o.g):gridView(o.g)):''}`;
+ const btn=(a,en,jp,cls='')=>`<button class="pill ${cls}" data-sv="${a}">${en}${jp?`<span class="jp">${jp}</span>`:''}</button>`;
+ let row='';
+ if(mode==='pre')row=btn('copy',ico('copy')+'Copy','コピー')+btn('close','Close','','pri');
+ else if(SHE)row=btn('done','Done','編集を終える','pri');
+ else{
+  row=btn('copy',ico('copy')+'Copy','コピー')+btn('edit',ico('edit')+'Edit','書き換える');
+  if(SHD)row+=(navigator.share?btn('send','Send back','直したURLを送る','pri'):'')+btn('link','Copy new link','直したURLをコピー',navigator.share?'':'pri');
+  if(orig)row+=btn('update','Update original','元のメモに上書き保存',SHD?'':'pri');else if(own)row+=btn('save','Save to my notes','自分のメモに保存');
+  row+=btn('close',own?'Open app':'Close',own?'アプリを開く':'');
+ }
+ $('shv').innerHTML=`<div class="shbox c-${o.c}">${top}${main}<div class="row">${row}</div></div>`;
+ if(SHE){$('shv').querySelectorAll('textarea').forEach(grow)}
 }
-$('shv').addEventListener('click',e=>{
- const b=e.target.closest('[data-sv]');if(!b||!SHO)return;const a=b.dataset.sv,o=SHO;
- if(a==='copy'){copyText(shareText(o),'Copied','コピーしました');return}
- $('shv').hidden=true;$('shv').innerHTML='';if(SHM!=='recv')return;SHM='';
- history.replaceState(null,'',location.pathname+location.search);
- let id=null;
- if(a==='save'){id=newId('m');const now=Date.now();W.D[id]={kind:'memo',title:o.t,body:o.b,color:o.c,folder:null,pinned:false,temp:false,date:o.d,time:o.d?o.h:'',rep:o.d?o.r:'',imgs:[],grid:o.g,created:now,updated:now,_t:now};W.pending=true;saveLocal()}
- const p=init();if(id){ingest(live(W.D));render();Promise.resolve(p).then(()=>{if(S.memos[id]&&$('gate').hidden){openEditor(id);toast('Saved','自分のメモに保存しました')}})}
+function shReadEdits(){const o=SHO;const t=$('svT'),b=$('svB');if(t&&t.value!==o.t){o.t=t.value.slice(0,300);SHD=true}if(b&&b.value!==o.b){o.b=b.value;SHD=true}}
+$('shv').addEventListener('input',e=>{const t=e.target,o=SHO;if(!o)return;if(t.tagName==='TEXTAREA')grow(t);if(t.dataset.sr!=null&&o.g){o.g.rows[+t.dataset.sr][+t.dataset.sc]=t.value.slice(0,2000);SHD=true}});
+$('shv').addEventListener('keydown',e=>{const t=e.target;if(t.id!=='svB'||e.key!=='Enter'||e.isComposing||e.keyCode===229||e.shiftKey)return;
+ const v=t.value,a=t.selectionStart;if(a!==t.selectionEnd)return;const ls=v.lastIndexOf('\n',a-1)+1,le=(v.indexOf('\n',a)+1||v.length+1)-1,line=v.slice(ls,le),mm=line.match(CKRE);if(!mm||a-ls<mm[0].length)return;
+ e.preventDefault();if(!line.slice(mm[0].length).trim())t.setRangeText(mm[1],ls,le,'end');else t.setRangeText('\n'+mm[1]+'☐ ',a,a,'end');grow(t)});
+function shApply(id,isNew){
+ history.replaceState(null,'',location.pathname+location.search);SHM='';$('shv').hidden=true;$('shv').innerHTML='';
+ const p=init();ingest(live(W.D));render();
+ Promise.resolve(p).then(()=>{if(S.memos[id]&&$('gate').hidden){openEditor(id);toast(isNew?'Saved':'Updated',isNew?'自分のメモに保存しました':'元のメモに上書きしました')}});
+}
+$('shv').addEventListener('click',async e=>{
+ const o=SHO;if(!o)return;
+ const sl=e.target.closest('[data-sl]');if(sl&&!e.target.closest('a')){const ls=o.b.split('\n'),i=+sl.dataset.sl,mm=(ls[i]||'').match(CKRE);if(mm){ls[i]=ls[i].slice(0,mm[1].length)+(mm[2]==='☐'?'☑':'☐')+ls[i].slice(mm[1].length+1);o.b=ls.join('\n');SHD=true;shRender()}return}
+ const sk=e.target.closest('[data-sk]');if(sk&&o.g){const [i,j]=sk.dataset.sk.split(',').map(Number);o.g.rows[i][j]=o.g.rows[i][j]?'':'1';SHD=true;if(SHE){sk.setAttribute('aria-pressed',!!o.g.rows[i][j]);sk.innerHTML=o.g.rows[i][j]?ico('check'):''}else shRender();return}
+ const b=e.target.closest('[data-sv]');if(!b)return;const a=b.dataset.sv;
+ if(a==='copy'){if(SHE)shReadEdits();copyText(shareText(o),'Copied','コピーしました');return}
+ if(a==='edit'){SHE=true;shRender();return}
+ if(a==='done'){shReadEdits();SHE=false;shRender();return}
+ if(a==='row'){if(!o.g||o.g.rows.length>=500)return;shReadEdits();addRow(o.g,o.g.rows.length);SHD=true;shRender();const tt=$('shv').querySelectorAll(`textarea[data-sr="${o.g.rows.length-1}"]`)[0];if(tt)tt.focus();return}
+ if(a==='link'||a==='send'){let url;try{url=await shareURL(shPack(o))}catch(_){toast('Couldn’t make a link','URLを作れませんでした');return}
+  if(a==='send')navigator.share({title:o.t||'Memo',url}).catch(()=>{});else copyText(url,'Link copied','直したURLをコピーしました。相手に送ってください');return}
+ if(a==='close'){if(SHD&&SHM==='recv'&&!b.dataset.ok){dialog({title:'Close without saving?',jp:'直した内容を閉じますか？',text:'直した内容は消えます。残すときは先に「Copy new link」か保存を押してください。',ok:'Close',danger:true,onOk:()=>{b.dataset.ok='1';b.click()}});return}
+  $('shv').hidden=true;$('shv').innerHTML='';if(SHM!=='recv')return;SHM='';history.replaceState(null,'',location.pathname+location.search);init();return}
+ if(a==='save'){const id=newId('m'),now=Date.now();W.D[id]={kind:'memo',title:o.t,body:o.b,color:o.c,folder:null,pinned:false,temp:false,date:o.d,time:o.d?o.h:'',rep:o.d?o.r:'',imgs:[],grid:o.g,created:now,updated:now,_t:now};W.pending=true;saveLocal();shApply(id,true);return}
+ if(a==='update'){const d=shOrig();if(!d)return;
+  const go=()=>{const now=Date.now();W.D[o.id]={...d,title:o.t,body:o.b,grid:o.g,updated:now,_t:now};W.pending=true;saveLocal();shApply(o.id,false)};
+  if((d.updated||0)>o.u+1000)dialog({title:'Overwrite?',jp:'上書きしますか？',text:'元のメモは、共有したあとに書き換えられています。上書きすると、その書き換えは消えます。',ok:'Overwrite',danger:true,onOk:go});else go();return}
 });
+
 $('edShare').addEventListener('click',async()=>{
  const m=S.memos[S.open];if(!m)return;
  if(!m.title.trim()&&!m.body.trim()&&!m.grid){toast('Empty note','空のメモは共有できません');return}
- const o=shareObj(m);let url;try{url=await shareURL(o)}catch(e){toast('Couldn’t make a link','URLを作れませんでした');return}
+ const o=shareObj(m,S.open);let url;try{url=await shareURL(o)}catch(e){toast('Couldn’t make a link','URLを作れませんでした');return}
  const ttl=m.title||plain(m.body).trim().split('\n')[0]||'Memo';
  const notes=['今の内容のコピーです。あとで書き換えても、送ったURLの中身は変わりません','URLを知っている人は誰でも読めます'];
  if((m.imgs||[]).length)notes.push('写真は入りません');if(url.length>12000)notes.push('とても長いURLです。アプリによっては途中で切れて開けないことがあります');
@@ -1563,7 +1627,7 @@ $('edShare').addEventListener('click',async()=>{
   {en:'Preview',jp:'相手に見える画面',run:()=>shareView(readShareSafe(o),'pre')}
  ]});
 });
-const readShareSafe=o=>({t:o.t||'',b:o.b||'',c:col(o.c),g:o.g?cleanGrid(o.g):null,d:o.d||'',h:o.h||'',r:o.r||''});
+const readShareSafe=o=>({t:o.t||'',b:o.b||'',c:col(o.c),g:o.g?cleanGrid(o.g):null,d:o.d||'',h:o.h||'',r:o.r||'',id:o.id||'',u:o.u||0});
 
 /* ---------- dialog ---------- */
 function dialog({title,jp='',text='',input=null,inputType='text',colors=null,ok='OK',danger=false,extra=null,onOk}){
