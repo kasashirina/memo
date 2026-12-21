@@ -390,12 +390,15 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
 .gt td.gk,.gt td.gkh{min-width:64px}
 .gt td.gcf{background:var(--c)}
 .gt td{position:relative}
-.gt td.glk textarea{padding-right:34px}
-.gt.ro td.glk{padding-right:36px}
-.gt td.gk.glk button{margin-left:6px}
-.gt .gln{position:absolute;top:7px;right:5px;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#fff;border:1.5px solid var(--cardink);color:var(--cardink);z-index:1;-webkit-tap-highlight-color:transparent}
-.gt .gln:hover{background:var(--mint)}
+.gt td.glk textarea{padding-left:38px;color:#c2417a;text-decoration:underline 1.5px #e9669a;text-underline-offset:4px}
+.gt .gln{position:absolute;top:8px;left:7px;width:25px;height:25px;border-radius:7px;display:grid;place-items:center;background:#fde3ee;border:1.5px solid #e9669a;color:#c2417a;z-index:1;-webkit-tap-highlight-color:transparent}
+.gt .gln:hover{background:#fbcfe0}
 .gt .gln svg.i{width:15px;height:15px}
+.gt td.gk.glk,.gt.ro td.c.glk{text-align:center;white-space:nowrap}
+.gt td.gk.glk button{display:inline-grid;vertical-align:middle;margin:9.5px 0}
+.gt td.gk.glk .gln,.gt.ro .gln{position:static;display:inline-grid;vertical-align:middle;margin-left:6px}
+.gt .gla{color:#c2417a;text-decoration:underline 1.5px #e9669a;text-underline-offset:4px;font-weight:700;overflow-wrap:anywhere}
+.gt .gla svg.i{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 .gt td.sel{box-shadow:inset 0 0 0 2px var(--accent)}
 .gsw{gap:10px;margin:4px 0 2px}.gsw button{width:44px;height:44px;border-radius:12px}
 .gbar .pill svg.i{width:18px;height:18px}
@@ -696,6 +699,7 @@ function cleanGrid(g){
  return o;
 }
 const lkOf=(g,i,j)=>g.lk&&g.lk[i]&&g.lk[i][j]||'';
+const lkT=(g,i,j,c)=>{const u=lkOf(g,i,j);return`<a class="gla" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}">${ico('clip')}${esc(c)||esc(host(u))}</a>`};
 const cfc=(g,i,j)=>{const v=g.cl&&g.cl[i]&&g.cl[i][j];return(v?` gcf c-${v}`:'')+(lkOf(g,i,j)?' glk':'')};
 const lkA=(g,i,j)=>{const u=lkOf(g,i,j);return u?`<a class="gln" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}" aria-label="Open link">${ico('clip')}</a>`:''};
 const colW=(g,j)=>g.cw&&g.cw[j]||(g.cols[j]==='check'?(g.lk&&g.lk.some(x=>x[j])?100:64):130);
@@ -881,7 +885,7 @@ async function init(){
  await sync(true);render();
  checkUpdate();
 }
-const APP_VER='2026.12.22c';
+const APP_VER='2026.12.22d';
 function hardReload(){flushAll();saveLocal();location.replace(location.pathname+'?r='+Date.now())}
 let updChecked=0;
 async function checkUpdate(){
@@ -1535,7 +1539,7 @@ function paintTabs(m){
  $('edwrap').hidden=onG;GW.hidden=!onG;
  if(onG)renderGrid();else{GW.innerHTML='';requestAnimationFrame(renderHL)}
 }
-function gridView(g){return`<div class="gview"><table class="gt ro">${roCols(g)}<tbody>${g.rows.map((x,i)=>`<tr${rhStyle(g,i)}>${x.map((c,j)=>isCk(g,i,j)?`<td class="c${cfc(g,i,j)}">${c?'☑':'☐'}${lkA(g,i,j)}</td>`:`<td class="${cfc(g,i,j).trim()}">${esc(c)}${lkA(g,i,j)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function gridView(g){return`<div class="gview"><table class="gt ro">${roCols(g)}<tbody>${g.rows.map((x,i)=>`<tr${rhStyle(g,i)}>${x.map((c,j)=>isCk(g,i,j)?`<td class="c${cfc(g,i,j)}">${c?'☑':'☐'}${lkA(g,i,j)}</td>`:`<td class="${cfc(g,i,j).trim()}">${lkOf(g,i,j)?lkT(g,i,j,c):esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function renderGrid(){
  const m=S.memos[S.open];if(!m||!m.grid){GW.innerHTML='';return}const g=m.grid;
  const old=GW.querySelector('.gscroll'),sx=old?old.scrollLeft:0,sy=old?old.scrollTop:0;
@@ -1680,7 +1684,7 @@ const shOwn=()=>SHM==='recv'&&lget('memo-signed')==='1';
 const shOrig=()=>{const o=SHO;if(!o||!o.id||!shOwn())return null;const d=W.D[o.id];return d&&!d.deleted&&d.kind==='memo'?d:null};
 function shPack(o){const x={v:1,t:o.t,b:o.b,c:o.c,id:o.id,u:o.u};if(o.l&&o.l.length)x.l=o.l;if(o.g)x.g=o.g;if(o.d){x.d=o.d;if(o.h)x.h=o.h;if(o.r)x.r=o.r}return x}
 function shGridEdit(g){return`<div class="gscroll shg"><table class="gt">${roCols(g)}<tbody>${g.rows.map((x,i)=>`<tr>${x.map((c,j)=>isCk(g,i,j)?`<td class="gk${cfc(g,i,j)}"><button data-sk="${i},${j}" aria-pressed="${!!c}" aria-label="Check">${c?ico('check'):''}</button>${lkA(g,i,j)}</td>`:`<td class="${g.cols[j]==='check'?'gkh':''}${cfc(g,i,j)}"><textarea rows="1" data-sr="${i}" data-sc="${j}" spellcheck="false"${rhStyle(g,i,1)}>${esc(c)}</textarea>${lkA(g,i,j)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="gbar" style="margin-top:8px"><button class="pill" data-sv="row">+ Row<span class="jp">行</span></button></div>`}
-function shGridView(g){return`<div class="gview"><table class="gt ro">${roCols(g)}<tbody>${g.rows.map((x,i)=>`<tr${rhStyle(g,i)}>${x.map((c,j)=>isCk(g,i,j)?`<td class="c tck${cfc(g,i,j)}" data-sk="${i},${j}">${c?'☑':'☐'}${lkA(g,i,j)}</td>`:`<td class="${cfc(g,i,j).trim()}">${esc(c)}${lkA(g,i,j)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function shGridView(g){return`<div class="gview"><table class="gt ro">${roCols(g)}<tbody>${g.rows.map((x,i)=>`<tr${rhStyle(g,i)}>${x.map((c,j)=>isCk(g,i,j)?`<td class="c tck${cfc(g,i,j)}" data-sk="${i},${j}">${c?'☑':'☐'}${lkA(g,i,j)}</td>`:`<td class="${cfc(g,i,j).trim()}">${lkOf(g,i,j)?lkT(g,i,j,c):esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function shareView(o,mode){SHO=o;SHM=mode;SHE=false;SHD=false;shRender();$('shv').hidden=false;$('shv').scrollTop=0}
 function shRender(){
  const o=SHO,mode=SHM,recv=mode==='recv',own=shOwn(),orig=shOrig();
