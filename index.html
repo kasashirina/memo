@@ -389,6 +389,12 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
 .gt tbody th .rzr{position:absolute;left:0;right:0;bottom:0;height:14px;cursor:row-resize;touch-action:none;z-index:4}
 .gt tbody th .rzr::after{content:"";position:absolute;left:8px;right:8px;bottom:3px;height:3px;border-radius:2px;background:#2b315030}
 .gt th.rzing .rz::after,.gt th.rzing .rzr::after,.gt th .rz:hover::after,.gt th .rzr:hover::after{background:var(--accent)}
+.gt.fx tbody th{touch-action:pan-x pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.gt.rdg tbody tr{transition:transform .16s ease}
+.gt.rdg tbody tr.rdrow{position:relative;z-index:2;transition:none;box-shadow:0 8px 20px #1b1e2f55}
+.gt.rdg tbody tr.rdrow>td:not(.gcf){background:#fff}
+.gt.rdg tbody tr.rdrow>th{background:var(--accent)}
+.gt.rdg,.gt.rdg *{cursor:grabbing!important}
 .gt.ro{table-layout:auto}
 .links{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .links[hidden]{display:none}
@@ -913,7 +919,7 @@ async function init(){
  await sync(true);render();
  checkUpdate();
 }
-const APP_VER='2026.12.23b';
+const APP_VER='2026.12.30';
 function hardReload(){flushAll();saveLocal();location.replace(location.pathname+'?r='+Date.now())}
 let updChecked=0;
 async function checkUpdate(){
@@ -1593,9 +1599,10 @@ function paintTabs(m){
 }
 function gridView(g){return`<div class="gview"><table class="gt ro">${roCols(g)}<tbody>${g.rows.map((x,i)=>`<tr${rhStyle(g,i)}>${x.map((c,j)=>isCk(g,i,j)?`<td class="c${cfc(g,i,j)}"><span class="rck${c?' on':''}">${c?ico('check'):''}</span>${lkA(g,i,j)}</td>`:`<td class="${cfc(g,i,j).trim()}">${lkOf(g,i,j)?lkT(g,i,j,c):esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function renderGrid(){
+ if(rds&&rds.on)return;
  const m=S.memos[S.open];if(!m||!m.grid){GW.innerHTML='';return}const g=m.grid;
  const old=GW.querySelector('.gscroll'),sx=old?old.scrollLeft:0,sy=old?old.scrollTop:0;
- GW.innerHTML=`<div class="gscroll"><table class="gt fx" style="width:${tableW(g)}px"><colgroup><col style="width:34px">${g.cols.map((_,j)=>`<col style="width:${colW(g,j)}px">`).join('')}</colgroup><thead><tr><th class="gc0" title="表のメニュー">⋯</th>${g.cols.map((t,j)=>`<th data-col="${j}">${t==='check'?'☑ ':''}${colName(j)}<span class="rz" data-rzc="${j}" title="ドラッグで幅を変える"></span></th>`).join('')}</tr></thead><tbody>${g.rows.map((x,i)=>`<tr><th data-row="${i}">${i+1}<span class="rzr" data-rzr="${i}" title="ドラッグで高さを変える"></span></th>${x.map((c,j)=>isCk(g,i,j)?`<td class="gk${cfc(g,i,j)}"${rhStyle(g,i)}><button data-ck="${i},${j}" aria-pressed="${!!c}" aria-label="Check">${c?ico('check'):''}</button>${lkA(g,i,j)}</td>`:`<td class="${g.cols[j]==='check'?'gkh':''}${cfc(g,i,j)}"><textarea rows="1" data-r="${i}" data-c="${j}" spellcheck="false"${rhStyle(g,i,1)}>${esc(c)}</textarea>${lkA(g,i,j)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="gbar"><button class="pill" data-gadd="row">+ Row<span class="jp">行</span></button><button class="pill" data-gadd="col">+ Column<span class="jp">列</span></button><button class="pill" data-gcolor>${ico('drop')}Color<span class="jp">マスの色</span></button><button class="pill" data-glink>${ico('clip')}Link<span class="jp">マスにリンク</span></button><span class="note">マスをタップしてから Color で色、Link でリンク（📎を押すと開きます）。A・B…や 1・2…の境目をドラッグすると幅・高さ、タップすると色・大きさ・追加・削除・チェック列</span></div>`;
+ GW.innerHTML=`<div class="gscroll"><table class="gt fx" style="width:${tableW(g)}px"><colgroup><col style="width:34px">${g.cols.map((_,j)=>`<col style="width:${colW(g,j)}px">`).join('')}</colgroup><thead><tr><th class="gc0" title="表のメニュー">⋯</th>${g.cols.map((t,j)=>`<th data-col="${j}">${t==='check'?'☑ ':''}${colName(j)}<span class="rz" data-rzc="${j}" title="ドラッグで幅を変える"></span></th>`).join('')}</tr></thead><tbody>${g.rows.map((x,i)=>`<tr><th data-row="${i}">${i+1}<span class="rzr" data-rzr="${i}" title="ドラッグで高さを変える"></span></th>${x.map((c,j)=>isCk(g,i,j)?`<td class="gk${cfc(g,i,j)}"${rhStyle(g,i)}><button data-ck="${i},${j}" aria-pressed="${!!c}" aria-label="Check">${c?ico('check'):''}</button>${lkA(g,i,j)}</td>`:`<td class="${g.cols[j]==='check'?'gkh':''}${cfc(g,i,j)}"><textarea rows="1" data-r="${i}" data-c="${j}" spellcheck="false"${rhStyle(g,i,1)}>${esc(c)}</textarea>${lkA(g,i,j)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="gbar"><button class="pill" data-gadd="row">+ Row<span class="jp">行</span></button><button class="pill" data-gadd="col">+ Column<span class="jp">列</span></button><button class="pill" data-gcolor>${ico('drop')}Color<span class="jp">マスの色</span></button><button class="pill" data-glink>${ico('clip')}Link<span class="jp">マスにリンク</span></button><span class="note">マスをタップしてから Color で色、Link でリンク（📎を押すと開きます）。A・B…や 1・2…の境目をドラッグすると幅・高さ、タップすると色・大きさ・追加・削除・チェック列。行の番号を長押ししてドラッグすると並べ替え</span></div>`;
  const n=GW.querySelector('.gscroll');n.scrollLeft=sx;n.scrollTop=sy;GW.querySelectorAll('textarea').forEach(grow);
 }
 const cellAt=(r,c)=>GW.querySelector(`textarea[data-r="${r}"][data-c="${c}"]`);
@@ -1649,6 +1656,59 @@ function rzEnd(){
  const key=s.col?'cw':'rh',len=s.col?s.g.cols.length:s.g.rows.length;if(!s.g[key])s.g[key]=Array.from({length:len},()=>0);s.g[key][s.col?s.j:s.i]=s.nv;gEdit();
 }
 GW.addEventListener('pointerup',rzEnd);GW.addEventListener('pointercancel',rzEnd);
+/* reorder rows: long-press the row number, then drag */
+let rds=null,rdEnd=0;
+const rdLock=(g,i)=>i===0&&g.cols.includes('check');
+function moveRow(g,a,b){for(const k of ['rows','cl','lk','rh'])if(g[k])g[k].splice(b,0,g[k].splice(a,1)[0])}
+function rdStart(){
+ const s=rds,m=S.memos[S.open];if(!s||!m||!m.grid)return;
+ if(rdLock(m.grid,s.i)){rds=null;rdEnd=Date.now()+600;toast('Row 1 stays on top','チェック列のある表では、1行目（見出し）は動かせません');return}
+ const sc=GW.querySelector('.gscroll'),t=GW.querySelector('.gt.fx');if(!sc||!t)return;
+ if(GW.contains(document.activeElement))document.activeElement.blur();
+ s.on=true;s.id=S.open;s.snap=JSON.stringify(cleanGrid(m.grid));s.min=m.grid.cols.includes('check')?1:0;s.sc=sc;s.t=t;s.to=s.i;s.st=sc.scrollTop;s.y0=s.y;
+ s.trs=[...t.tBodies[0].rows];s.pos=s.trs.map(x=>{const b=x.getBoundingClientRect();return{y:b.top,h:b.height}});
+ t.classList.add('rdg');s.trs[s.i].classList.add('rdrow');
+ if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}
+ rdMove();s.raf=requestAnimationFrame(rdScroll);
+}
+function rdMove(){
+ const s=rds,P=s.pos,me=P[s.i],last=P[P.length-1];
+ const d=Math.max(P[s.min].y-me.y,Math.min(last.y+last.h-me.y-me.h,s.y-s.y0+s.sc.scrollTop-s.st)),top=me.y+d,bot=top+me.h;
+ let to=s.i;P.forEach((p,k)=>{const mid=p.y+p.h/2;if(k<s.i&&k>=s.min&&top<mid)to=Math.min(to,k);if(k>s.i&&bot>mid)to=Math.max(to,k)});s.to=to;
+ s.trs.forEach((x,k)=>{x.style.transform=`translateY(${k===s.i?d:k>s.i&&k<=to?-me.h:k<s.i&&k>=to?me.h:0}px)`});
+}
+function rdScroll(){
+ const s=rds;if(!s||!s.on)return;const b=s.sc.getBoundingClientRect(),z=44,up=b.top+30+z-s.y,dn=s.y-(b.bottom-z),v=up>0?-Math.min(12,up/4):dn>0?Math.min(12,dn/4):0;
+ if(v){const o=s.sc.scrollTop,mx=s.sc.scrollHeight-s.sc.clientHeight;s.sc.scrollTop=Math.max(0,Math.min(mx,o+v));if(s.sc.scrollTop!==o)rdMove()}
+ s.raf=requestAnimationFrame(rdScroll);
+}
+function rdDone(ok){
+ const s=rds;if(!s)return;clearTimeout(s.tm);rds=null;if(!s.on)return;
+ cancelAnimationFrame(s.raf);rdEnd=Date.now()+400;
+ const m=S.memos[S.open];if(!m||S.open!==s.id||!m.grid)return;const g=m.grid;
+ if(ok&&s.to!==s.i){
+  if(JSON.stringify(cleanGrid(g))!==s.snap)toast('Table was updated','別の端末で表が更新されたので、もう一度動かしてください');
+  else{moveRow(g,s.i,s.to);
+   if(gsel){const r=gsel[0];gsel[0]=r===s.i?s.to:s.i<r&&r<=s.to?r-1:s.to<=r&&r<s.i?r+1:r}
+   gEdit()}
+ }
+ renderGrid();if(gsel){const t=cellAt(gsel[0],gsel[1])||GW.querySelector(`[data-ck="${gsel[0]},${gsel[1]}"]`);if(t)markSel(t.closest('td'))}
+}
+GW.addEventListener('pointerdown',e=>{
+ if(rds){if(e.pointerId!==rds.pid)rdDone(false);return}
+ const th=e.target.closest('tbody th[data-row]');if(!th||e.button>0||e.target.closest('.rzr'))return;
+ rdEnd=0;rds={i:+th.dataset.row,x:e.clientX,y:e.clientY,pid:e.pointerId,on:false,tm:setTimeout(rdStart,350)};
+});
+window.addEventListener('pointermove',e=>{
+ const s=rds;if(!s||e.pointerId!==s.pid)return;
+ if(!s.on){if(Math.hypot(e.clientX-s.x,e.clientY-s.y)>8)rdDone(false);return}
+ s.y=e.clientY;rdMove();
+});
+window.addEventListener('pointerup',e=>{if(rds&&e.pointerId===rds.pid)rdDone(true)});
+window.addEventListener('pointercancel',e=>{if(rds&&e.pointerId===rds.pid)rdDone(false)});
+GW.addEventListener('touchmove',e=>{if(rds&&rds.on){if(e.cancelable)e.preventDefault();e.stopPropagation()}},{passive:false});
+GW.addEventListener('contextmenu',e=>{if(e.target.closest('tbody th[data-row]'))e.preventDefault()});
+GW.addEventListener('click',e=>{if(Date.now()<rdEnd){rdEnd=0;e.stopPropagation();e.preventDefault()}},true);
 GW.addEventListener('input',e=>{const t=e.target,m=S.memos[S.open];if(t.tagName!=='TEXTAREA'||!m||!m.grid)return;const x=m.grid.rows[+t.dataset.r];if(!x)return;x[+t.dataset.c]=t.value;grow(t);gEdit()});
 GW.addEventListener('keydown',e=>{
  const t=e.target;if(t.tagName!=='TEXTAREA'||e.key!=='Enter'||e.isComposing||e.keyCode===229||e.shiftKey||e.altKey)return;
