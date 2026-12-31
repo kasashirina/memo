@@ -436,6 +436,9 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
 .gt.ro{min-width:100%}
 .gt.ro td{padding:7px 10px;min-width:70px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;font-weight:600;line-height:1.5}
 .gt.ro td.c{text-align:center;vertical-align:middle}
+.gt.ro td.lko{min-width:46px;text-align:center;padding-left:4px;padding-right:4px}
+.gt .gla.io{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:#fde3ee;border:1.5px solid #e9669a;text-decoration:none;vertical-align:middle;-webkit-tap-highlight-color:transparent}
+.gt .gla.io svg.i{width:15px;height:15px;margin:0;vertical-align:0}
 .rck{display:inline-grid;place-items:center;width:24px;height:24px;border:2px solid var(--cardink);border-radius:7px;background:#fff;color:var(--cardink);vertical-align:-5px;flex:none}
 .rck.on{background:var(--accent)}
 .rck svg.i{width:16px;height:16px;stroke-width:3.2}
@@ -539,6 +542,11 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
  .list .cf .meta{display:none}
  .list .cp span{display:none}.list .cp{width:40px;padding:0;justify-content:center}
  .ed{border-left:0}
+ .gt.ro td{padding:5px 8px;font-size:13px;line-height:1.4}
+ .evbody .gt.ro td{font-size:calc(var(--fs,16px) - 3px)}
+ .gt.ro td.c,.gt.ro td.ckh{min-width:44px;padding-left:4px;padding-right:4px;text-align:center}
+ .gt .gla.io{width:32px;height:32px;border-radius:9px}.gt .gla.io svg.i{width:17px;height:17px}
+ .gt.ro td.lko{padding-left:4px;padding-right:4px}
  .ed input.t{font-size:20px}
  .edfoot .meta{flex-basis:100%}
  .edfoot .pill{flex:1;justify-content:center;padding:0 10px}
@@ -733,12 +741,14 @@ function cleanGrid(g){
  return o;
 }
 const lkOf=(g,i,j)=>g.lk&&g.lk[i]&&g.lk[i][j]||'';
-const lkT=(g,i,j,c)=>{const u=lkOf(g,i,j);return`<a class="gla" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}">${ico('clip')}${esc(c)||esc(host(u))}</a>`};
+const lkT=(g,i,j,c)=>{const u=lkOf(g,i,j);return`<a class="gla" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}">${ico('clip')}${esc(c)}</a>`.replace('class="gla"',c.trim()?'class="gla"':`class="gla io" aria-label="${esc(host(u))} を開く"`)};
+const lkOnly=(g,j)=>g.cols[j]!=='check'&&g.rows.some((x,i)=>lkOf(g,i,j))&&g.rows.every((x,i)=>i===0&&!lkOf(g,i,j)||!x[j].trim());
 const cfc=(g,i,j)=>{const v=g.cl&&g.cl[i]&&g.cl[i][j];return(v?` gcf c-${v}`:'')+(lkOf(g,i,j)?' glk':'')};
 const lkA=(g,i,j)=>{const u=lkOf(g,i,j);return u?`<a class="gln" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}" aria-label="Open link">${ico('clip')}</a>`:''};
 const colW=(g,j)=>g.cw&&g.cw[j]||(g.cols[j]==='check'?(g.lk&&g.lk.some(x=>x[j])?100:64):130);
 const rowH=(g,i)=>g.rh&&g.rh[i]||0;
 const roCols=g=>g.cw?`<colgroup>${g.cols.map((_,j)=>`<col style="width:${colW(g,j)}px">`).join('')}</colgroup>`:'';
+const vwCols=g=>{const o=g.cols.map((_,j)=>lkOnly(g,j));return o.some(Boolean)?`<colgroup>${o.map((k,j)=>k?'<col style="width:46px">':g.cw?`<col style="width:${colW(g,j)}px">`:'<col>').join('')}</colgroup>`:roCols(g)};
 const rhStyle=(g,i,ta)=>rowH(g,i)?` style="${ta?'min-height':'height'}:${rowH(g,i)}px"`:'';
 const gridTSV=g=>g.rows.map((x,i)=>x.map((c,j)=>isCk(g,i,j)?(c?'☑':'☐'):(c.replace(/[\t\r\n]+/g,' ')+(lkOf(g,i,j)?' '+lkOf(g,i,j):'')).trim()).join('\t')).join('\n');
 const cleanLinks=a=>Array.isArray(a)?a.filter(l=>l&&typeof l.u==='string'&&/^https?:\/\/\S/i.test(l.u)).slice(0,30).map(l=>({u:l.u.slice(0,2000),t:str(l.t,200)})):[];
@@ -919,7 +929,7 @@ async function init(){
  await sync(true);render();
  checkUpdate();
 }
-const APP_VER='2026.12.30';
+const APP_VER='2026.12.31';
 function hardReload(){flushAll();saveLocal();location.replace(location.pathname+'?r='+Date.now())}
 let updChecked=0;
 async function checkUpdate(){
@@ -1597,7 +1607,7 @@ function paintTabs(m){
  $('edwrap').hidden=onG;GW.hidden=!onG;
  if(onG)renderGrid();else{GW.innerHTML='';requestAnimationFrame(renderHL)}
 }
-function gridView(g){return`<div class="gview"><table class="gt ro">${roCols(g)}<tbody>${g.rows.map((x,i)=>`<tr${rhStyle(g,i)}>${x.map((c,j)=>isCk(g,i,j)?`<td class="c${cfc(g,i,j)}"><span class="rck${c?' on':''}">${c?ico('check'):''}</span>${lkA(g,i,j)}</td>`:`<td class="${cfc(g,i,j).trim()}">${lkOf(g,i,j)?lkT(g,i,j,c):esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function gridView(g){return`<div class="gview"><table class="gt ro">${vwCols(g)}<tbody>${g.rows.map((x,i)=>`<tr${rhStyle(g,i)}>${x.map((c,j)=>isCk(g,i,j)?`<td class="c${cfc(g,i,j)}"><span class="rck${c?' on':''}">${c?ico('check'):''}</span>${lkA(g,i,j)}</td>`:`<td class="${(cfc(g,i,j)+(lkOnly(g,j)?' lko':'')+(g.cols[j]==='check'?' ckh':'')).trim()}">${lkOf(g,i,j)?lkT(g,i,j,c):esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function renderGrid(){
  if(rds&&rds.on)return;
  const m=S.memos[S.open];if(!m||!m.grid){GW.innerHTML='';return}const g=m.grid;
@@ -1796,7 +1806,7 @@ const shOwn=()=>SHM==='recv'&&lget('memo-signed')==='1';
 const shOrig=()=>{const o=SHO;if(!o||!o.id||!shOwn())return null;const d=W.D[o.id];return d&&!d.deleted&&d.kind==='memo'?d:null};
 function shPack(o){const x={v:1,t:o.t,b:o.b,c:o.c,id:o.id,u:o.u};if(o.l&&o.l.length)x.l=o.l;if(o.g)x.g=o.g;if(o.d){x.d=o.d;if(o.h)x.h=o.h;if(o.r)x.r=o.r}return x}
 function shGridEdit(g){return`<div class="gscroll shg"><table class="gt">${roCols(g)}<tbody>${g.rows.map((x,i)=>`<tr>${x.map((c,j)=>isCk(g,i,j)?`<td class="gk${cfc(g,i,j)}"><button data-sk="${i},${j}" aria-pressed="${!!c}" aria-label="Check">${c?ico('check'):''}</button>${lkA(g,i,j)}</td>`:`<td class="${g.cols[j]==='check'?'gkh':''}${cfc(g,i,j)}"><textarea rows="1" data-sr="${i}" data-sc="${j}" spellcheck="false"${rhStyle(g,i,1)}>${esc(c)}</textarea>${lkA(g,i,j)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="gbar" style="margin-top:8px"><button class="pill" data-sv="row">+ Row<span class="jp">行</span></button></div>`}
-function shGridView(g){return`<div class="gview"><table class="gt ro">${roCols(g)}<tbody>${g.rows.map((x,i)=>`<tr${rhStyle(g,i)}>${x.map((c,j)=>isCk(g,i,j)?`<td class="c tck${cfc(g,i,j)}" data-sk="${i},${j}"><span class="rck${c?' on':''}">${c?ico('check'):''}</span>${lkA(g,i,j)}</td>`:`<td class="${cfc(g,i,j).trim()}">${lkOf(g,i,j)?lkT(g,i,j,c):esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function shGridView(g){return`<div class="gview"><table class="gt ro">${vwCols(g)}<tbody>${g.rows.map((x,i)=>`<tr${rhStyle(g,i)}>${x.map((c,j)=>isCk(g,i,j)?`<td class="c tck${cfc(g,i,j)}" data-sk="${i},${j}"><span class="rck${c?' on':''}">${c?ico('check'):''}</span>${lkA(g,i,j)}</td>`:`<td class="${(cfc(g,i,j)+(lkOnly(g,j)?' lko':'')+(g.cols[j]==='check'?' ckh':'')).trim()}">${lkOf(g,i,j)?lkT(g,i,j,c):esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function shareView(o,mode){SHO=o;SHM=mode;SHE=false;SHD=false;shRender();$('shv').hidden=false;$('shv').scrollTop=0}
 function shRender(){
  const o=SHO,mode=SHM,recv=mode==='recv',own=shOwn(),orig=shOrig();
