@@ -842,7 +842,16 @@ function needAuth(){
  if(!authStuck&&idle()&&!(document.hidden&&isIOS)){flushAll();reauth();return}
  S.mode='signin';renderStatus();
 }
-function reauth(){
+/* 電波が弱い時に Google へ移動すると「つながりません」の画面で止まるので、先に届くか確かめる */
+async function reach(){
+ const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);
+ try{await fetch('manifest.webmanifest?r='+Date.now(),{cache:'no-store',signal:ac.signal});return true}catch(e){return false}finally{clearTimeout(t)}
+}
+let reaching=false;
+async function reauth(){
+ if(reaching)return;reaching=true;const ok=await reach();reaching=false;
+ if(!ok){S.mode='slow';renderStatus();return}
+ if(!idle()){S.mode='signin';renderStatus();return}
  lset('memo-tok','');G.tok=null;saveLocal();
  let last=0;try{last=+sessionStorage.getItem('memo-silent')||0}catch(e){}
  if(lget('memo-signed')==='1'&&Date.now()-last>30e3)signIn('none');else{authStuck=true;S.mode='signin';render()}
@@ -947,7 +956,7 @@ async function init(){
  await sync(true);render();
  checkUpdate();
 }
-const APP_VER='2026.12.31b';
+const APP_VER='2026.12.31c';
 function hardReload(){flushAll();saveLocal();location.replace(location.pathname+'?r='+Date.now())}
 let updChecked=0;
 async function checkUpdate(){
