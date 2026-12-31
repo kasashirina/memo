@@ -274,7 +274,7 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
 .scrim.on{opacity:1;pointer-events:auto}
 .ed{position:fixed;top:0;right:0;bottom:0;width:min(580px,100%);z-index:21;background:var(--c);color:var(--cardink);border-left:2px solid var(--line);display:flex;flex-direction:column;transform:translateX(105%);visibility:hidden;transition:transform .22s ease,visibility .22s;padding:calc(14px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) 18px}
 .ed.on{transform:none;visibility:visible}
-.ed:not(.view) #edView,.ed:not(.view) #edViewTop,.ed:not(.view) #edEdit{display:none!important}
+.ed:not(.view) #edView,.ed:not(.view) #edViewTop,.ed:not(.view) #edEdit,.ed:not(.view) #edDup{display:none!important}
 .ed.view #edTitle,.ed.view .chips,.ed.view .pop,.ed.view #toc,.ed.view #edTabs,.ed.view #edwrap,.ed.view #gwrap,.ed.view #edH,.ed.view #edCk,.ed.view #edGrid,.ed.view .lk button,.ed.view #edMeta{display:none!important}
 .ed.view{overflow-y:auto;-webkit-overflow-scrolling:touch}
 .ed.view>*{flex-shrink:0}
@@ -494,6 +494,19 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
 .dlg{position:fixed;inset:0;display:none;place-items:center;z-index:40;background:#1b1e2f80;padding:16px}
 .dlg.on{display:grid}
 .box{width:min(420px,100%);background:var(--bg);border:2px solid var(--line);border-radius:20px;box-shadow:6px 6px 0 var(--shadow);padding:22px}
+.box{max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
+#tvw h2+.jp{white-space:normal}
+@media(max-width:359px){.ed .ebtn .jp{display:none}.ed .ebtn{padding:0 10px}}
+.tvb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.tvb+.gview{margin-top:8px}
+.ed .tvb .pill{height:36px;padding:0 12px;font-size:13px;gap:5px}.tvb svg.i{width:16px;height:16px}
+.tvn{font-size:13px;font-weight:900}
+.tvh{font-size:13px;font-weight:900;margin:14px 0 6px}.tvh small{font-weight:700;opacity:.6;margin-left:8px;font-size:11px}
+.tvs{font-size:15px;font-weight:900;margin-top:20px;padding-top:14px;border-top:2px dashed #2b315033}
+.tvc{display:flex;flex-wrap:wrap;gap:7px}
+.tvc button{min-height:38px;max-width:100%;padding:5px 13px;border:2px solid var(--line);border-radius:19px;background:var(--field);color:inherit;font-weight:700;font-size:14px;text-align:left;overflow-wrap:anywhere}
+.tvc button[aria-pressed=true]{background:var(--accent);color:var(--cardink)}
+.tvc button i{font-style:normal;opacity:.55;font-size:12px;margin-left:6px}
+.box .tvx{font-size:13px;opacity:.7;margin:16px 0 0}
 .box h2{margin:0;font-size:18px;font-weight:900;letter-spacing:.02em}
 .box h2+.jp{display:block;margin:2px 0 14px;font-size:12px}
 .box p{margin:0 0 14px;font-size:14px}
@@ -538,7 +551,7 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
  .grid .card{min-height:108px;padding:12px 10px 8px;border-radius:14px;box-shadow:6px -6px 0 -2px var(--c2),6px -6px 0 0 var(--line);margin:6px 6px 0 0}
  .card h3{font-size:14.5px}.card .pv{font-size:12.5px;-webkit-line-clamp:3}
- .grid .cf .meta{display:none}.grid .cp{margin-left:auto}
+ .grid .cf .meta{display:none}.grid .cf .meta:has(.tl){display:flex}.grid .cf .meta:has(.tl)>:not(.tl){display:none}.grid .cp{margin-left:auto}
  .list .cf .meta{display:none}
  .list .cp span{display:none}.list .cp{width:40px;padding:0;justify-content:center}
  .ed{border-left:0}
@@ -587,6 +600,7 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
    <div class="tt"><h1 id="title">ALL NOTES</h1><span class="jp" id="sub">すべてのメモ</span></div>
    <div class="acts">
     <button class="pill" id="copyAll"><svg class="i" width="20" height="20"><use href="#i-copy"/></svg>Copy All<span class="jp">まとめてコピー</span></button>
+    <button class="pill danger" id="emptyTr" hidden><svg class="i" width="20" height="20"><use href="#i-trash"/></svg>Empty<span class="jp">ゴミ箱を空にする</span></button>
     <button class="pill" id="editFolder" hidden><svg class="i" width="20" height="20"><use href="#i-edit"/></svg>Edit<span class="jp">フォルダ編集</span></button>
    </div>
   </div>
@@ -616,6 +630,7 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
   <button class="sq" id="edH" aria-label="Heading" title="見出しにする（行頭に #）"><b style="font-weight:900;font-size:17px">H</b></button>
   <button class="sq" id="edCk" aria-label="Checklist" title="チェックボックス（行頭に ☐）"><svg class="i" width="20" height="20"><use href="#i-cbox"/></svg></button>
   <button class="sq" id="edGrid" aria-label="Table" title="表（行と列）"><svg class="i" width="20" height="20"><use href="#i-table"/></svg></button>
+  <button class="sq" id="edDup" aria-label="Duplicate" title="このメモを複製"><svg class="i" width="20" height="20"><use href="#i-dup"/></svg></button>
   <button class="sq" id="edShare" aria-label="Share" title="このメモをURLで共有"><svg class="i" width="20" height="20"><use href="#i-share"/></svg></button>
   <button class="sq" id="edPin" aria-label="Pin"><svg class="i" width="20" height="20"><use href="#i-pin"/></svg></button>
   <button class="sq" id="edDel" aria-label="Delete"><svg class="i" width="20" height="20"><use href="#i-trash"/></svg></button>
@@ -685,6 +700,7 @@ input::-webkit-datetime-edit{padding:0;line-height:1.2}
  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/></symbol>
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
  <symbol id="i-cbox" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.2 12.2l2.8 2.8 5-5.6"/></symbol>
+ <symbol id="i-dup" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2M14.5 11.8v5.4M11.8 14.5h5.4"/></symbol>
  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 10h17M3.5 14.5h17M9.5 5v14M15 5v14"/></symbol>
  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 14.5V4M8 8l4-4 4 4"/><path d="M6.5 11.5H6a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4.5a2 2 0 0 0-2-2h-.5"/></symbol>
  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M19.5 11.2l-7.6 7.6a4.9 4.9 0 0 1-6.9-6.9l8.2-8.2a3.3 3.3 0 0 1 4.6 4.6l-8.2 8.2a1.6 1.6 0 0 1-2.3-2.3l7.5-7.5"/></symbol>
@@ -712,7 +728,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ico=(n,cls='')=>`<svg class="i ${cls}" width="20" height="20"><use href="#i-${n}"/></svg>`;
 const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const S={folders:{},memos:{},periods:{},cfgs:{},apps:{},view:lget('pm-view')==='list'?'list':'grid',sort:lget('pm-sort')||'updated',folder:'all',q:'',open:null,mode:'loading'};
+const S={folders:{},memos:{},trash:{},periods:{},cfgs:{},apps:{},lay:lget('pm-view')==='list'?'list':'grid',view:false,sort:lget('pm-sort')||'updated',folder:'all',q:'',open:null,mode:'loading'};
 const dirty={},timers={},chains={},tok={};
 let backend=null;
 const LS='pastel-memo-v1';
@@ -721,8 +737,8 @@ const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
 const num=v=>typeof v==='number'&&isFinite(v)?v:0;
 const col=v=>CK.includes(v)?v:'pink';
 
-const KINDS={folder:'folders',memo:'memos',period:'periods',cyclecfg:'cfgs',appcfg:'apps'};
-const getObj=id=>S.folders[id]||S.memos[id]||S.periods[id]||S.cfgs[id]||S.apps[id];
+const KINDS={folder:'folders',memo:'memos',trash:'trash',period:'periods',cyclecfg:'cfgs',appcfg:'apps'};
+const getObj=id=>S.folders[id]||S.memos[id]||S.trash[id]||S.periods[id]||S.cfgs[id]||S.apps[id];
 const DRE=/^\d{4}-\d{2}-\d{2}$/,TRE=/^\d{2}:\d{2}$/,REPS=['DAILY','WEEKLY','MONTHLY','YEARLY'];
 const dstr=v=>typeof v==='string'&&DRE.test(v)?v:'';
 const tstr=v=>typeof v==='string'&&TRE.test(v)?v:'';
@@ -755,12 +771,14 @@ const cleanLinks=a=>Array.isArray(a)?a.filter(l=>l&&typeof l.u==='string'&&/^htt
 const normUrl=u=>{u=String(u||'').trim();if(/^https?:\/\/\S/i.test(u))return u;if(/^[\w-]+(\.[\w-]+)+([\/?#:]\S*)?$/.test(u))return'https://'+u;return''};
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
 const CKRE=/^([ \t\u3000]*)([☐☑])[ \u3000]?/;
+const cleanMemo=d=>({kind:'memo',title:str(d.title,300),body:str(d.body,200000),color:col(d.color),folder:typeof d.folder==='string'?d.folder:null,pinned:!!d.pinned,temp:!!d.temp,date:dstr(d.date),time:tstr(d.time),rep:REPS.includes(d.rep)?d.rep:'',gid:str(d.gid,200),gsig:str(d.gsig,400),did:str(d.did,200),dsig:str(d.dsig,400),grid:cleanGrid(d.grid),links:cleanLinks(d.links),imgs:Array.isArray(d.imgs)?d.imgs.filter(x=>typeof x==='string'&&/^[A-Za-z0-9_-]{8,64}$/.test(x)).slice(0,20):[],created:num(d.created),updated:num(d.updated)});
 function ingest(docs){
- const o={folders:{},memos:{},periods:{},cfgs:{},apps:{}};
+ const o={folders:{},memos:{},trash:{},periods:{},cfgs:{},apps:{}};
  for(const [id,d] of Object.entries(docs||{})){
   if(!d||typeof d!=='object')continue;
   if(d.kind==='folder')o.folders[id]={kind:'folder',name:str(d.name,80)||'Folder',color:col(d.color),created:num(d.created)};
-  else if(d.kind==='memo')o.memos[id]={kind:'memo',title:str(d.title,300),body:str(d.body,200000),color:col(d.color),folder:typeof d.folder==='string'?d.folder:null,pinned:!!d.pinned,temp:!!d.temp,date:dstr(d.date),time:tstr(d.time),rep:REPS.includes(d.rep)?d.rep:'',gid:str(d.gid,200),gsig:str(d.gsig,400),did:str(d.did,200),dsig:str(d.dsig,400),grid:cleanGrid(d.grid),links:cleanLinks(d.links),imgs:Array.isArray(d.imgs)?d.imgs.filter(x=>typeof x==='string'&&/^[A-Za-z0-9_-]{8,64}$/.test(x)).slice(0,20):[],created:num(d.created),updated:num(d.updated)};
+  else if(d.kind==='memo')o.memos[id]=cleanMemo(d);
+  else if(d.kind==='trash')o.trash[id]={...cleanMemo(d),kind:'trash',trashed:num(d.trashed)||Date.now()};
   else if(d.kind==='period'&&dstr(d.start))o.periods[id]={kind:'period',start:dstr(d.start),end:dstr(d.end),created:num(d.created)};
   else if(d.kind==='appcfg')o.apps[id]={kind:'appcfg',driveFolder:str(d.driveFolder,200)};
   else if(d.kind==='cyclecfg')o.cfgs[id]={kind:'cyclecfg',cycle:rng(d.cycle,15,60,0),len:rng(d.len,1,14,0),days:rng(d.days,0,7,2),time:tstr(d.time)||'09:00',title:str(d.title,60),gid:str(d.gid,200),gsig:str(d.gsig,400)};
@@ -768,13 +786,13 @@ function ingest(docs){
  for(const id in dirty){
   const loc=getObj(id);
   if(dirty[id]==='del'){for(const k in o)delete o[k][id]}
-  else if(loc)o[KINDS[loc.kind]][id]=loc;
+  else if(loc){for(const k in o)delete o[k][id];o[KINDS[loc.kind]][id]=loc}
  }
  Object.assign(S,o);
 }
 let purged=false;
 function purgeCycle(){if(purged)return;purged=true;for(const id of [...Object.keys(S.periods),...Object.keys(S.cfgs)])remove(id)}
-function snapshotAll(){return {...S.folders,...S.memos,...S.periods,...S.cfgs,...S.apps}}
+function snapshotAll(){return {...S.folders,...S.memos,...S.trash,...S.periods,...S.cfgs,...S.apps}}
 function localBackend(){
  let d={};try{d=JSON.parse(lget(LS)||'{}')}catch(e){}
  ingest(d);
@@ -793,7 +811,7 @@ function flush(id){
 }
 function flushAll(){for(const id of Object.keys(timers))flush(id)}
 function upd(id,patch,delay=700){const o=getObj(id);if(!o)return;Object.assign(o,patch);dirty[id]='set';queue(id,delay)}
-function put(id,obj){S[KINDS[obj.kind]][id]=obj;dirty[id]='set';queue(id,0)}
+function put(id,obj){for(const k of Object.values(KINDS))delete S[k][id];S[KINDS[obj.kind]][id]=obj;dirty[id]='set';queue(id,0)}
 function remove(id){for(const k of Object.values(KINDS))delete S[k][id];dirty[id]='del';queue(id,0)}
 
 /* ---------- Google sign-in (OAuth implicit, redirect) ---------- */
@@ -894,7 +912,7 @@ async function sync(force){
    const ch=await pullRemote(force);
    if(ch){ingest(live(W.D));purgeCycle();render();refreshEditor()}
    for(let i=0;W.pending&&i<3;i++)await pushRemote();
-   ok=true;S.mode='cloud';S.syncErr='';S.lastSync=Date.now();
+   ok=true;S.mode='cloud';S.syncErr='';S.lastSync=Date.now();purgeTrash();
   }catch(e){if(e&&e.code!=='auth'){S.mode='error';S.syncErr=e&&e.code||'error'}}
   renderStatus();return ok;
  })().finally(()=>{syncing=null});
@@ -929,7 +947,7 @@ async function init(){
  await sync(true);render();
  checkUpdate();
 }
-const APP_VER='2026.12.31';
+const APP_VER='2026.12.31b';
 function hardReload(){flushAll();saveLocal();location.replace(location.pathname+'?r='+Date.now())}
 let updChecked=0;
 async function checkUpdate(){
@@ -1000,21 +1018,22 @@ function inFolder(m,f){
  if(f==='none')return!m.folder||!S.folders[m.folder];return m.folder===f;
 }
 function visible(){
- let a=Object.entries(S.memos).map(([id,m])=>({id,...m})).filter(m=>inFolder(m,S.folder));
+ const tr=S.folder==='trash';let a=Object.entries(tr?S.trash:S.memos).map(([id,m])=>({id,...m})).filter(m=>tr||inFolder(m,S.folder));
  const q=S.q.trim().toLowerCase();
  if(q)a=a.filter(m=>(m.title+'\n'+memoText(m)).toLowerCase().includes(q));
  const by={updated:(x,y)=>y.updated-x.updated,created:(x,y)=>y.created-x.created,title:(x,y)=>(x.title||'￿').localeCompare(y.title||'￿','ja')}[S.sort]||((x,y)=>y.updated-x.updated);
+ if(tr)return a.sort((x,y)=>y.trashed-x.trashed);
  if(S.folder==='quick')return a.sort((x,y)=>x.created-y.created);
  if(S.folder==='upcoming')return a.sort((x,y)=>(nextOcc(x)-nextOcc(y))||((x.time||'99')<(y.time||'99')?-1:1));
  return a.sort((x,y)=>(y.pinned-x.pinned)||by(x,y));
 }
-const VIEWS={all:['ALL NOTES','すべてのメモ'],pinned:['PINNED','ピン留め'],none:['UNFILED','未分類'],upcoming:['UPCOMING','日付つきの予定'],quick:['QUICK','一時メモ ・ 下のバーから入れたもの'],cycle:['CYCLE','生理の記録']};
+const VIEWS={all:['ALL NOTES','すべてのメモ'],pinned:['PINNED','ピン留め'],none:['UNFILED','未分類'],upcoming:['UPCOMING','日付つきの予定'],quick:['QUICK','一時メモ ・ 下のバーから入れたもの'],cycle:['CYCLE','生理の記録'],trash:['TRASH','ゴミ箱 ・ 30日で完全に消えます']};
 function navItem(key,en,jp,icon,count){
  return`<li><button data-f="${esc(key)}" aria-current="${S.folder===key}">${icon}<span class="nm"><span>${esc(en)}</span>${jp?`<span class="jp">${esc(jp)}</span>`:''}</span><span class="ct">${count}</span></button></li>`;
 }
 function renderSide(){
  const all=Object.values(S.memos),ms=all.filter(m=>!m.temp),qn=all.length-ms.length;
- $('nav1').innerHTML=navItem('all','All Notes','すべて',ico('all'),ms.length)+navItem('quick','Quick','一時メモ',ico('chat'),qn)+navItem('pinned','Pinned','ピン留め',ico('pin'),ms.filter(m=>m.pinned).length)+navItem('none','Unfiled','未分類',ico('inbox'),ms.filter(m=>!m.folder||!S.folders[m.folder]).length)+navItem('upcoming','Upcoming','予定',ico('cal'),ms.filter(m=>m.date&&nextOcc(m)>=today()).length);
+ $('nav1').innerHTML=navItem('all','All Notes','すべて',ico('all'),ms.length)+navItem('quick','Quick','一時メモ',ico('chat'),qn)+navItem('pinned','Pinned','ピン留め',ico('pin'),ms.filter(m=>m.pinned).length)+navItem('none','Unfiled','未分類',ico('inbox'),ms.filter(m=>!m.folder||!S.folders[m.folder]).length)+navItem('upcoming','Upcoming','予定',ico('cal'),ms.filter(m=>m.date&&nextOcc(m)>=today()).length)+navItem('trash','Trash','ゴミ箱',ico('trash'),Object.keys(S.trash).length);
  const fl=folderList();
  $('nav2').innerHTML=fl.length?fl.map(([id,f])=>navItem(id,f.name,'',`<svg class="i fo c-${f.color}" width="20" height="20"><use href="#i-folder"/></svg>`,ms.filter(m=>m.folder===id).length)).join(''):`<li style="padding:2px 10px"><span class="jp" style="white-space:normal">＋ でフォルダを作れます</span></li>`;
 }
@@ -1031,12 +1050,12 @@ function card(m){
  const pb=plain(m.body).replace(/^\s+/,''),fl=pb.split('\n')[0],ttl=m.title||fl.slice(0,80),prev=(m.title?pb:pb.slice(fl.length).replace(/^\s+/,'')).slice(0,300);const hn=heads(m.body).length,im=(m.imgs||[])[0],cks=m.body.match(/^[ \t\u3000]*[☐☑]/gm)||[],ckd=cks.filter(x=>x.includes('☑')).length;
  return`<article class="card c-${m.color}" data-id="${esc(m.id)}" tabindex="0" role="button" aria-label="Open ${esc(m.title||'untitled note')}">
  <div class="tx">${im?`<img class="cth" data-gid="${esc(im)}" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" loading="lazy">`:''}<h3><span>${esc(ttl||(im?'Photo':m.grid?'Table':'Empty note'))}</span>${m.pinned?`<span class="pinmark">${ico('pin')}</span>`:''}</h3>${m.date?`<div class="wb${nextOcc(m)<today()?' past':''}">${ico('cal')}<span>${esc(whenLabel(m))}</span></div>`:''}<p class="pv">${esc(prev||(m.grid?m.grid.rows.slice(0,4).map(x=>x.filter(Boolean).join(' ・ ')).filter(Boolean).join('\n'):''))}</p></div>
- <div class="cf"><span class="meta">${f&&S.folder!==m.folder?`<span class="ftag">${esc(f.name)}</span>`:''}${hn?`<span class="ftag" title="見出し">§ ${hn}</span>`:''}${cks.length?`<span class="ftag" title="チェック">☑ ${ckd}/${cks.length}</span>`:''}${(m.links||[]).length?`<span class="ftag" title="リンク">${ico('clip')}${m.links.length}</span>`:''}${m.grid?`<span class="ftag" title="表">▦ ${m.grid.rows.length}×${m.grid.cols.length}</span>`:''}<span>${fmt(m.updated)}</span></span>
- <button class="cp" data-copy="${esc(m.id)}" aria-label="Copy text" title="Copy ・ コピー">${ico('copy')}</button></div></article>`;
+ <div class="cf"><span class="meta">${f&&S.folder!==m.folder?`<span class="ftag">${esc(f.name)}</span>`:''}${hn?`<span class="ftag" title="見出し">§ ${hn}</span>`:''}${cks.length?`<span class="ftag" title="チェック">☑ ${ckd}/${cks.length}</span>`:''}${(m.links||[]).length?`<span class="ftag" title="リンク">${ico('clip')}${m.links.length}</span>`:''}${m.grid?`<span class="ftag" title="表">▦ ${m.grid.rows.length}×${m.grid.cols.length}</span>`:''}${m.kind==='trash'?`<span class="ftag tl">あと${trashLeft(m)}日</span></span><button class="cp" data-restore="${esc(m.id)}" aria-label="Restore" title="Restore ・ 元に戻す">${ico('reload')}</button>`:`<span>${fmt(m.updated)}</span></span>
+ <button class="cp" data-copy="${esc(m.id)}" aria-label="Copy text" title="Copy ・ コピー">${ico('copy')}</button>`}</div></article>`;
 }
 function renderMain(){
  const fo=S.folders[S.folder];
- $('copyAll').hidden=S.folder==='cycle'||S.folder==='all'||S.folder==='quick';
+ $('copyAll').hidden=S.folder==='cycle'||S.folder==='all'||S.folder==='quick'||S.folder==='trash';$('emptyTr').hidden=S.folder!=='trash'||!Object.keys(S.trash).length;
  if(S.folder==='cycle'&&S.mode!=='loading'){$('title').textContent='CYCLE';$('sub').textContent='生理の記録';$('editFolder').hidden=true;$('list').innerHTML=renderCycle();return}
  const v=visible();
  $('title').textContent=fo?fo.name:(VIEWS[S.folder]||VIEWS.all)[0];$('title').classList.toggle('jpn',!!fo);
@@ -1044,10 +1063,11 @@ function renderMain(){
  $('sub').textContent=(fo?'フォルダ':(VIEWS[S.folder]||VIEWS.all)[1])+n;
  $('editFolder').hidden=!fo;
  $('copyAll').disabled=!v.length;
- $('vGrid').setAttribute('aria-pressed',S.view==='grid');$('vList').setAttribute('aria-pressed',S.view==='list');
+ $('vGrid').setAttribute('aria-pressed',S.lay==='grid');$('vList').setAttribute('aria-pressed',S.lay==='list');
  $('sort').value=S.sort;
  const L=$('list');const F=S.mode==='loading'?'':folderCards();
  if(S.mode==='loading'){L.innerHTML=`<div class="empty"><b>Loading notes…</b><span class="jp">読み込んでいます</span></div>`;return}
+ if(!v.length&&S.folder==='trash'&&!S.q){L.innerHTML=`<div class="empty"><b>Trash is empty</b><span class="jp">削除したメモは、ここに30日間残ります</span></div>`;return}
  if(!v.length&&S.folder==='quick'&&!S.q){L.innerHTML=`<div class="empty"><b>No quick notes</b><span class="jp">下のバーから入れたメモが、ここにたまります</span></div>`;return}
  if(!v.length){
   L.innerHTML=F+(S.q?`<div class="empty"><b>No matches</b><span class="jp">「${esc(S.q)}」に合うメモはありません</span></div>`
@@ -1055,7 +1075,7 @@ function renderMain(){
   return;
  }
  if(S.folder==='quick'){L.innerHTML=`<div class="qlist">${v.map(bubble).join('')}</div>`;return}
- L.innerHTML=F+`<div class="${S.view}">${v.map(card).join('')}</div>`;
+ L.innerHTML=F+`<div class="${S.lay}">${v.map(card).join('')}</div>`;
 }
 function bubble(m){
  const d=new Date(m.created),t=diffD(new Date(d.getFullYear(),d.getMonth(),d.getDate()),today());
@@ -1245,6 +1265,7 @@ async function calSyncMemo(id,force){
    upd(id,{gid,gsig:sig},0);calState[id]={st:'ok'};
   }
  }catch(e){calState[id]={st:'err',e:calErr(e)}}
+ if(S.trash[id]&&S.trash[id].gid){calDrop(S.trash[id].gid);upd(id,{gid:'',gsig:''},0)}
  const again=calBusy[id]===2;delete calBusy[id];paintSyncIf(id);render();
  if(again)calSyncMemo(id);
 }
@@ -1323,17 +1344,49 @@ async function addPhotos(files){
  }
  render();
 }
-async function dropPhotos(ids){if(!ASSETS)return;for(const x of ids||[]){try{await ASSETS.delete(x)}catch(e){}}}
+async function dropPhotos(ids){if(!ASSETS)return;for(const x of ids||[]){if([...Object.values(S.memos),...Object.values(S.trash)].some(m=>(m.imgs||[]).includes(x)))continue;try{await ASSETS.delete(x)}catch(e){}}}
 /* ---------- Google Drive ---------- */
 const driveSync=()=>{},driveTrash=()=>{},driveBackfill=()=>{};
-function forgetMemo(id){const m=S.memos[id];if(!m)return;calDrop(m.gid);driveTrash(m.did);dropPhotos(m.imgs);remove(id)}
+function forgetMemo(id){const m=S.memos[id]||S.trash[id];if(!m)return;calDrop(m.gid);driveTrash(m.did);remove(id);dropPhotos(m.imgs)}
+/* trash: kept 30 days as its own kind, so the rest of the app never sees these notes */
+const TRASH_DAYS=30;
+const trashLeft=m=>Math.max(1,Math.ceil((m.trashed+TRASH_DAYS*864e5-Date.now())/864e5));
+function trashMemo(id){
+ const m=S.memos[id];if(!m)return;const gid=m.gid,o={...m,kind:'trash',trashed:Date.now()};
+ if(MCP){o.gid='';o.gsig=''}put(id,o);if(MCP)calDrop(gid);
+}
+function restoreMemo(id){
+ const m=S.trash[id];if(!m)return;const {trashed,...o}=m;
+ put(id,{...o,kind:'memo',folder:o.folder&&S.folders[o.folder]?o.folder:null});if(o.date)calSyncMemo(id);
+}
+function purgeTrash(){let n=0;for(const [id,m] of Object.entries(S.trash))if(Date.now()-m.trashed>TRASH_DAYS*864e5){forgetMemo(id);n++}if(n)render()}
+function askForget(id){
+ const m=S.trash[id];if(!m)return;
+ dialog({title:'Delete forever?',jp:'完全に削除しますか？',text:'メモと写真を完全に削除します。元に戻せません。',ok:'Delete',danger:true,onOk:()=>{forgetMemo(id);render();toast('Deleted','完全に削除しました')}});
+}
+function emptyTrash(){
+ const ids=Object.keys(S.trash);if(!ids.length)return;
+ dialog({title:'Empty trash?',jp:'ゴミ箱を空にしますか？',text:`${ids.length}件のメモを完全に削除します。元に戻せません。`,ok:'Empty',danger:true,onOk:()=>{ids.forEach(forgetMemo);render();toast('Trash emptied','ゴミ箱を空にしました')}});
+}
+/* duplicate: date and calendar event are left out so the reminder doesn't arrive twice */
+const hasChecks=m=>/^[ \t\u3000]*☑/m.test(m.body)||!!m.grid&&m.grid.rows.some((x,i)=>x.some((c,j)=>isCk(m.grid,i,j)&&c));
+function dupMemo(id){
+ const m=S.memos[id];if(!m)return;
+ const run=clear=>{
+  const src=S.memos[id];if(!src)return;const o=JSON.parse(JSON.stringify(src)),now=Date.now(),nid=newId('m');
+  Object.assign(o,{title:((o.title||plain(o.body).trim().split('\n')[0]||'無題').slice(0,290))+' のコピー',pinned:false,temp:false,date:'',time:'',rep:'',gid:'',gsig:'',did:'',dsig:'',created:now,updated:now});
+  if(clear){o.body=o.body.replace(/^([ \t\u3000]*)☑/gm,'$1☐');if(o.grid)o.grid.rows.forEach((x,i)=>x.forEach((c,j)=>{if(isCk(o.grid,i,j))x[j]=''}))}
+  if(S.open)closeEditor();put(nid,o);render();openEditor(nid);toast('Duplicated','メモを複製しました')};
+ if(!hasChecks(m)){run(false);return}
+ sheet({title:'Duplicate',jp:'メモを複製 ・ 日付と通知は引き継ぎません',actions:[{en:'Clear checks',jp:'チェックを全部外して複製',cls:'pri',run:()=>run(true)},{en:'Same as now',jp:'チェックもそのまま複製',run:()=>run(false)}]});
+}
 /* ---------- preview (long press) ---------- */
 function preview(id){
- const m=S.memos[id];if(!m)return;
+ const tr=S.trash[id],m=S.memos[id]||tr;if(!m)return;
  const ttl=m.title||plain(m.body).trim().split('\n')[0]||'Untitled';
- $('box').innerHTML=`<h2>${esc(ttl)}</h2><span class="jp">${m.date?esc(whenLabel(m))+' ・ ':''}${esc(fmt(m.updated))}</span><div class="pv2 c-${m.color}">${(m.imgs||[]).map(x=>`<img data-gid="${esc(x)}" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="">`).join('')}${esc(plain(m.body))||(m.grid?'':'<span style="opacity:.5">Empty</span>')}</div>${m.grid?gridView(m.grid):''}<div class="row"><button class="pill" data-pa="copy">${ico('copy')}Copy</button><button class="pill" data-pa="x">Close</button><button class="pill pri" data-pa="open">${ico('edit')}Open</button></div>`;
+ $('box').innerHTML=`<h2>${esc(ttl)}</h2><span class="jp">${m.date?esc(whenLabel(m))+' ・ ':''}${esc(fmt(m.updated))}</span><div class="pv2 c-${m.color}">${(m.imgs||[]).map(x=>`<img data-gid="${esc(x)}" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="">`).join('')}${esc(plain(m.body))||(m.grid?'':'<span style="opacity:.5">Empty</span>')}</div>${m.grid?gridView(m.grid):''}<div class="row">${tr?`<button class="pill l danger" data-pa="del">${ico('trash')}Delete<span class="jp">完全に削除</span></button><button class="pill" data-pa="x">Close</button><button class="pill pri" data-pa="back">${ico('reload')}Restore<span class="jp">元に戻す</span></button>`:`<button class="pill" data-pa="copy">${ico('copy')}Copy</button><button class="pill" data-pa="dup">${ico('dup')}Duplicate<span class="jp">複製</span></button><button class="pill" data-pa="x">Close</button><button class="pill pri" data-pa="open">${ico('edit')}Open</button>`}</div>`;
  $('dlg').classList.add('on');
- $('box').querySelector('.row').onclick=e=>{const b=e.target.closest('[data-pa]');if(!b)return;const a=b.dataset.pa;if(a==='copy'){copyText(memoText(m)||m.title,'Copied','コピーしました');return}$('dlg').classList.remove('on');if(a==='open')openEditor(id,false,true)};
+ $('box').querySelector('.row').onclick=e=>{const b=e.target.closest('[data-pa]');if(!b)return;const a=b.dataset.pa;if(a==='copy'){copyText(memoText(m)||m.title,'Copied','コピーしました');return}$('dlg').classList.remove('on');if(a==='open')openEditor(id,false,true);else if(a==='dup')dupMemo(id);else if(a==='del')askForget(id);else if(a==='back'){restoreMemo(id);render();toast('Restored','元に戻しました')}};
 }
 let lp=null,lpFired=false;
 $('list').addEventListener('pointerdown',e=>{const c=e.target.closest('.card,.bub');if(!c||e.target.closest('button')||e.button>0)return;lpFired=false;const x=e.clientX,y=e.clientY;clearTimeout(lp&&lp.t);lp={x,y,t:setTimeout(()=>{lpFired=true;if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}preview(c.dataset.id)},450)}});
@@ -1368,7 +1421,7 @@ swipe($('ed'),()=>{if(S.open)closeEditor()},$('ed'));
   }else{P.style.transition='transform .2s ease-out,opacity .2s';P.style.transform='';P.style.opacity=''}
  },{passive:true});
 })();
-function render(){renderSide();renderMain();renderStatus();$('qbar').hidden=S.folder==='cycle';const qn=Object.values(S.memos).filter(m=>m.temp).length;$('qCount').textContent=qn||'';$('qCount').hidden=!qn;$('notesBtn').setAttribute('aria-pressed',S.folder==='all');$('quickBtn').setAttribute('aria-pressed',S.folder==='quick')}
+function render(){renderSide();renderMain();renderStatus();$('qbar').hidden=S.folder==='cycle'||S.folder==='trash';const qn=Object.values(S.memos).filter(m=>m.temp).length;$('qCount').textContent=qn||'';$('qCount').hidden=!qn;$('notesBtn').setAttribute('aria-pressed',S.folder==='all');$('quickBtn').setAttribute('aria-pressed',S.folder==='quick')}
 
 /* ---------- copy & toast ---------- */
 let tt;
@@ -1442,6 +1495,50 @@ function linkAtCaret(){
  let hit=null;for(const mm of line.matchAll(URL_RE)){if(a-ls>=mm.index&&a-ls<=mm.index+mm[0].length){hit=mm[0];break}}
  if(hit){L.href=hit;L.hidden=false;L.title=hit}else L.hidden=true;
 }
+/* filter & sort the table while viewing: only the display changes, never the note */
+const TV={};
+const tvSig=g=>JSON.stringify([g.cols,g.rows[0]]);
+function tvGet(g){const t=TV[S.open];if(!t)return null;if(t.sig!==tvSig(g)){delete TV[S.open];return null}return t}
+const tvVal=(g,i,j)=>g.cols[j]==='check'?(g.rows[i][j]?'1':''):g.rows[i][j].trim();
+const tvName=(g,j)=>(g.rows[0][j]||'').replace(/\s+/g,' ').trim()||'列 '+colName(j);
+function tvOpts(g,j){
+ if(lkOnly(g,j))return null;const n=new Map();for(let i=1;i<g.rows.length;i++){const v=tvVal(g,i,j);n.set(v,(n.get(v)||0)+1)}
+ if(g.cols[j]==='check')return[['',n.get('')||0],['1',n.get('1')||0]];
+ if(n.size<2||n.size>20||n.size===g.rows.length-1)return null;
+ return[...n].sort((a,b)=>!a[0]-!b[0]||a[0].localeCompare(b[0],'ja',{numeric:true}));
+}
+function tvPick(g,t,j){const f=t.f[j];if(!f||!f.length)return[];if(g.cols[j]==='check')return f;return f.filter(v=>g.rows.some((x,i)=>i>0&&tvVal(g,i,j)===v))}
+function tvRows(g){
+ const t=tvGet(g);if(!t)return null;const P=g.cols.map((_,j)=>tvPick(g,t,j));
+ const a=g.rows.map((_,i)=>i).slice(1).filter(i=>P.every((f,j)=>!f.length||f.includes(tvVal(g,i,j))));
+ if(t.s){const [j,d]=t.s;a.sort((x,y)=>{const p=tvVal(g,x,j),q=tvVal(g,y,j);if(g.cols[j]!=='check'&&!p!==!q)return p?-1:1;return(p.localeCompare(q,'ja',{numeric:true})*d)||x-y})}
+ return[0,...a];
+}
+function tvBar(g){
+ if(g.rows.length<3)return'';const t=tvGet(g),r=tvRows(g),n=g.rows.length-1,on=t&&(t.s||g.cols.some((_,j)=>tvPick(g,t,j).length));
+ return`<div class="tvb"><button class="pill${on?' pri':''}" data-tv="open">${ico('sort')}絞り込み・並べ替え</button>${on?`<span class="tvn">${r.length-1} / ${n}件</span><button class="pill" data-tv="clear">${ico('x')}解除</button>`:''}</div>`;
+}
+function tvDialog(){
+ const id=S.open,m=S.memos[id];if(!m||!m.grid)return;
+ const cur=()=>{const M=S.memos[id];return M&&M.grid};
+ const paint=()=>{
+  const g=cur();if(!g||S.open!==id){$('dlg').classList.remove('on');return}
+  const t=tvGet(g)||{f:{},s:null},r=tvRows(g),sc=$('box').scrollTop;
+  const sorts=g.cols.map((_,j)=>lkOnly(g,j)?'':`<button data-ts="${j}" aria-pressed="${!!t.s&&t.s[0]===j}">${esc(tvName(g,j))}${t.s&&t.s[0]===j?(t.s[1]>0?' ↑':' ↓'):''}</button>`).join('');
+  const fl=g.cols.map((_,j)=>{const o=tvOpts(g,j);if(!o)return'';const p=tvPick(g,t,j);return`<div class="tvh">${esc(tvName(g,j))}</div><div class="tvc">${o.map(([v,n],k)=>`<button data-tf="${j},${k}" aria-pressed="${p.includes(v)}">${g.cols[j]==='check'?(v?'☑ チェック済み':'☐ 未チェック'):esc(v.replace(/\s+/g,' '))||'（空）'}<i>${n}</i></button>`).join('')}</div>`}).join('');
+  $('box').innerHTML=`<div id="tvw"><h2>Filter &amp; Sort</h2><span class="jp">絞り込み・並べ替え ・ 見え方だけが変わり、メモの中身は変わりません</span><div class="tvh">並べ替え<small>もう一度押すと逆順、3回目で解除</small></div><div class="tvc">${sorts}</div>${fl?`<div class="tvs">絞り込み</div>${fl}`:'<p class="tvx">同じ内容が2回以上出てくる列があると、ここで絞り込めます。</p>'}<div class="row"><button class="pill l" data-tx="clear">解除</button><button class="pill pri" data-tx="ok">${(r?r.length:g.rows.length)-1}件を表示</button></div></div>`;
+  $('box').scrollTop=sc;
+  $('tvw').onclick=e=>{
+   const b=e.target.closest('button'),G=cur();if(!b||!G)return;
+   if(b.dataset.tx){if(b.dataset.tx==='clear')delete TV[id];$('dlg').classList.remove('on');renderView();return}
+   const T=tvGet(G)||(TV[id]={sig:tvSig(G),f:{},s:null});
+   if(b.dataset.ts!=null){const j=+b.dataset.ts;T.s=!T.s||T.s[0]!==j?[j,1]:T.s[1]>0?[j,-1]:null}
+   else{const [j,k]=b.dataset.tf.split(',').map(Number),o=tvOpts(G,j);if(o&&o[k]){const v=o[k][0],f=tvPick(G,T,j);T.f[j]=f.includes(v)?f.filter(x=>x!==v):[...f,v]}}
+   renderView();paint();
+  };
+ };
+ paint();$('dlg').classList.add('on');$('box').scrollTop=0;
+}
 function renderView(m){
  m=m||S.memos[S.open];if(!m)return;
  const fo=m.folder&&S.folders[m.folder],meta=[];
@@ -1450,7 +1547,7 @@ function renderView(m){
  meta.push(`<span>${esc(fmt(m.updated))}</span>`);
  $('edViewTop').innerHTML=`${m.title?`<h1>${esc(m.title)}</h1>`:''}<div class="evm">${meta.join('')}</div>`;
  const empty=!m.body.trim()&&!m.grid&&!(m.links||[]).length&&!(m.imgs||[]).length;
- $('edView').innerHTML=(m.body.trim()?`<div class="shbody">${bodyHTML(m.body,true)}</div>`:'')+(m.grid?shGridView(m.grid):'')+(empty?`<div class="evempty">Empty ・ 何も書かれていません。Edit で書けます</div>`:'');
+ $('edView').innerHTML=(m.body.trim()?`<div class="shbody">${bodyHTML(m.body,true)}</div>`:'')+(m.grid?tvBar(m.grid)+shGridView(m.grid,tvRows(m.grid)):'')+(empty?`<div class="evempty">Empty ・ 何も書かれていません。Edit で書けます</div>`:'');
 }
 function setView(on){
  const m=S.memos[S.open];if(!m)return;S.view=on;paintEditor(m);
@@ -1460,6 +1557,7 @@ function setView(on){
 $('edEdit').addEventListener('click',()=>setView(false));
 $('edView').addEventListener('click',e=>{
  const m=S.memos[S.open];if(!m||!S.view||e.target.closest('a'))return;
+ const tb=e.target.closest('[data-tv]');if(tb){if(tb.dataset.tv==='open')tvDialog();else{delete TV[S.open];renderView()}return}
  const sl=e.target.closest('[data-sl]');if(sl){const ls=m.body.split('\n'),i=+sl.dataset.sl,mm=(ls[i]||'').match(CKRE);if(!mm)return;
   ls[i]=ls[i].slice(0,mm[1].length)+(mm[2]==='☐'?'☑':'☐')+ls[i].slice(mm[1].length+1);const b=ls.join('\n');$('edBody').value=b;edit({body:b});renderView();return}
  const sk=e.target.closest('[data-sk]');if(sk&&m.grid){const [i,j]=sk.dataset.sk.split(',').map(Number);if(!m.grid.rows[i])return;m.grid.rows[i][j]=m.grid.rows[i][j]?'':'1';edit({grid:m.grid});renderView()}
@@ -1529,11 +1627,12 @@ $('edColors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');
 $('edPin').addEventListener('click',()=>{const m=S.memos[S.open];if(m){edit({pinned:!m.pinned},0);render()}});
 $('edCopy').addEventListener('click',()=>{const m=S.memos[S.open];if(m)copyText(memoText(m),'Copied','本文をコピーしました')});
 $('edCopyAll').addEventListener('click',()=>{const m=S.memos[S.open];if(m)copyText(joinMemo(m),'Copied with title','タイトルごとコピーしました')});
+$('edDup').addEventListener('click',()=>{if(S.open)dupMemo(S.open)});
 $('edClose').addEventListener('click',()=>closeEditor());
 $('scrim').addEventListener('click',()=>{if(S.open)closeEditor();closeSide()});
 $('edDel').addEventListener('click',()=>{
  const id=S.open;
- dialog({title:'Delete this note?',jp:'このメモを削除しますか？',text:'削除したメモは元に戻せません。',ok:'Delete',danger:true,onOk:()=>{closeEditor(true);forgetMemo(id);render();toast('Deleted','削除しました')}});
+ dialog({title:'Delete this note?',jp:'このメモを削除しますか？',text:'ゴミ箱に移します。30日以内なら元に戻せます。',ok:'Delete',danger:true,onOk:()=>{closeEditor(true);trashMemo(id);render();toast('Moved to Trash','ゴミ箱に移しました')}});
 });
 
 /* ---------- links ---------- */
@@ -1806,7 +1905,7 @@ const shOwn=()=>SHM==='recv'&&lget('memo-signed')==='1';
 const shOrig=()=>{const o=SHO;if(!o||!o.id||!shOwn())return null;const d=W.D[o.id];return d&&!d.deleted&&d.kind==='memo'?d:null};
 function shPack(o){const x={v:1,t:o.t,b:o.b,c:o.c,id:o.id,u:o.u};if(o.l&&o.l.length)x.l=o.l;if(o.g)x.g=o.g;if(o.d){x.d=o.d;if(o.h)x.h=o.h;if(o.r)x.r=o.r}return x}
 function shGridEdit(g){return`<div class="gscroll shg"><table class="gt">${roCols(g)}<tbody>${g.rows.map((x,i)=>`<tr>${x.map((c,j)=>isCk(g,i,j)?`<td class="gk${cfc(g,i,j)}"><button data-sk="${i},${j}" aria-pressed="${!!c}" aria-label="Check">${c?ico('check'):''}</button>${lkA(g,i,j)}</td>`:`<td class="${g.cols[j]==='check'?'gkh':''}${cfc(g,i,j)}"><textarea rows="1" data-sr="${i}" data-sc="${j}" spellcheck="false"${rhStyle(g,i,1)}>${esc(c)}</textarea>${lkA(g,i,j)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="gbar" style="margin-top:8px"><button class="pill" data-sv="row">+ Row<span class="jp">行</span></button></div>`}
-function shGridView(g){return`<div class="gview"><table class="gt ro">${vwCols(g)}<tbody>${g.rows.map((x,i)=>`<tr${rhStyle(g,i)}>${x.map((c,j)=>isCk(g,i,j)?`<td class="c tck${cfc(g,i,j)}" data-sk="${i},${j}"><span class="rck${c?' on':''}">${c?ico('check'):''}</span>${lkA(g,i,j)}</td>`:`<td class="${(cfc(g,i,j)+(lkOnly(g,j)?' lko':'')+(g.cols[j]==='check'?' ckh':'')).trim()}">${lkOf(g,i,j)?lkT(g,i,j,c):esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function shGridView(g,ord){return`<div class="gview"><table class="gt ro">${vwCols(g)}<tbody>${(ord||g.rows.map((_,i)=>i)).map(i=>[g.rows[i],i]).map(([x,i])=>`<tr${rhStyle(g,i)}>${x.map((c,j)=>isCk(g,i,j)?`<td class="c tck${cfc(g,i,j)}" data-sk="${i},${j}"><span class="rck${c?' on':''}">${c?ico('check'):''}</span>${lkA(g,i,j)}</td>`:`<td class="${(cfc(g,i,j)+(lkOnly(g,j)?' lko':'')+(g.cols[j]==='check'?' ckh':'')).trim()}">${lkOf(g,i,j)?lkT(g,i,j,c):esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function shareView(o,mode){SHO=o;SHM=mode;SHE=false;SHD=false;shRender();$('shv').hidden=false;$('shv').scrollTop=0}
 function shRender(){
  const o=SHO,mode=SHM,recv=mode==='recv',own=shOwn(),orig=shOrig();
@@ -1909,6 +2008,7 @@ $('thumbs').addEventListener('click',e=>{
  const r=e.target.closest('[data-rmimg]');if(r){const x=r.dataset.rmimg,m=S.memos[S.open];if(!m)return;dialog({title:'Remove photo?',jp:'この写真を外しますか？',ok:'Remove',danger:true,onOk:()=>{upd(S.open,{imgs:(m.imgs||[]).filter(i=>i!==x),updated:Date.now()},0);dropPhotos([x]);paintEditor(S.memos[S.open]);render()}});return}
  const z=e.target.closest('[data-zoom]');if(z){const d=document.createElement('div');d.className='lb';d.innerHTML=`<img data-gid="${esc(z.dataset.zoom)}" alt="">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
 });
+$('emptyTr').onclick=emptyTrash;
 $('chKeep').onclick=()=>{if(S.open)promote(S.open)};
 $('status').onclick=settings;
 $('notesBtn').onclick=()=>{S.folder='all';render();closeSide();$('main').scrollTop=0};
@@ -1925,17 +2025,18 @@ $('editFolder').onclick=()=>{
   }}});
 };
 $('copyAll').onclick=()=>{const v=visible();copyText(v.map(joinMemo).join('\n\n'),`Copied ${v.length} notes`,'まとめてコピーしました')};
-$('vGrid').onclick=()=>{S.view='grid';lset('pm-view','grid');renderMain()};
-$('vList').onclick=()=>{S.view='list';lset('pm-view','list');renderMain()};
+$('vGrid').onclick=()=>{S.lay='grid';lset('pm-view','grid');renderMain()};
+$('vList').onclick=()=>{S.lay='list';lset('pm-view','list');renderMain()};
 $('sort').onchange=e=>{S.sort=e.target.value;lset('pm-sort',S.sort);renderMain()};
 $('q').addEventListener('input',e=>{S.q=e.target.value;renderMain()});
 document.querySelector('.search').addEventListener('click',()=>{const L=document.querySelector('.search');if(matchMedia('(max-width:600px)').matches&&!L.classList.contains('open')){L.classList.add('open');setTimeout(()=>$('q').focus(),0)}});
 $('q').addEventListener('blur',()=>{if(!$('q').value)document.querySelector('.search').classList.remove('open')});
 $('side').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){S.folder=b.dataset.f;render();closeSide();$('main').scrollTop=0}});
 $('list').addEventListener('click',e=>{
+ const rs=e.target.closest('[data-restore]');if(rs){restoreMemo(rs.dataset.restore);render();toast('Restored','元に戻しました');return}
  const al=e.target.closest('[data-alarm]');if(al){setAlarm(al.dataset.alarm);return}
  const kp=e.target.closest('[data-keep]');if(kp){promote(kp.dataset.keep);return}
- const dq=e.target.closest('[data-delq]');if(dq){forgetMemo(dq.dataset.delq);render();toast('Deleted','削除しました');return}
+ const dq=e.target.closest('[data-delq]');if(dq){trashMemo(dq.dataset.delq);render();toast('Moved to Trash','ゴミ箱に移しました');return}
  const bu=e.target.closest('.bub');if(bu&&!e.target.closest('button')){openEditor(bu.dataset.id);return}
  const c=e.target.closest('[data-copy]');
  if(c){e.stopPropagation();const m=S.memos[c.dataset.copy];if(m)copyText(memoText(m)||m.title,'Copied','コピーしました');return}
@@ -1952,7 +2053,7 @@ $('list').addEventListener('click',e=>{
  if(dp){const id=dp.dataset.delp;dialog({title:'Delete this log?',jp:'この記録を削除しますか？',ok:'Delete',danger:true,onOk:()=>{remove(id);render();calSyncCycle()}});return}
  const of=e.target.closest('[data-of]');if(of){S.folder=of.dataset.of;render();$('main').scrollTop=0;return}
  if(e.target.closest('[data-nf]')){createFolder(true);return}
- const a=e.target.closest('.card');if(a)openEditor(a.dataset.id);
+ const a=e.target.closest('.card');if(a)S.trash[a.dataset.id]?preview(a.dataset.id):openEditor(a.dataset.id);
 });
 $('list').addEventListener('change',e=>{
  const id=e.target.id;
@@ -1963,7 +2064,7 @@ $('list').addEventListener('change',e=>{
  else return;
  renderMain();calSyncCycle();
 });
-$('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('card'))openEditor(e.target.dataset.id)});
+$('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('card'))S.trash[e.target.dataset.id]?preview(e.target.dataset.id):openEditor(e.target.dataset.id)});
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){if($('dlg').classList.contains('on'))$('dlg').classList.remove('on');else if(S.open)closeEditor();else closeSide()}
 });
